@@ -1,0 +1,1 @@
+Here will be details on how how vision works in ArfBotOS

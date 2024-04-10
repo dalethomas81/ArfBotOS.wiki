@@ -1,1 +1,0 @@
-Here is the Raspberry Pi installation page.

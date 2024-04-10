@@ -1,4 +1,7 @@
-# Installation
+# Electrical Installation
+Electrical installation will depend on which robot you are using. I will include detailed instructions for the AR4 from [Annin Robotics](https://www.anninrobotics.com/) as it is the robot that was used to develop ArfBotOS. As any other robots are used with ArfBotOS, instructions will be added for them as well.
+
+# Software Installation
 
 ## Raspberry Pi OS Installation and Configuration
 
@@ -214,7 +217,7 @@ WantedBy=multi-user.target
 3. Browse for version 4.13.0.0 and install it.
 
 ### ArfBotOS Codesys Project On The Raspberry Pi
-1. open ArfBot.project in Codesys from `ArfBot\Codesys` (if prompted to update any libraries select 'Do Not Update' for each selection unless you know what you are doing)
+1. open ArfBot.project in Codesys from `ArfBotOS\Codesys` (if prompted to update any libraries select 'Do Not Update' for each selection unless you know what you are doing)
 2. from the Build menu select Generate Code to compile. (cross your fingers)
 3. from the device tree, double-click on 'Device' and open the 'Communication Settings' tab.
 4. type in the ip address of the Raspberry Pi and hit enter. this will establish a connection to the gateway on the controller. (note that if you are having connectivity issues here you may have a different version of the runtime installed vs the gateway. you can check this by using the 'Update Raspberry Pi' and 'Update Edge Gateway' from the Tools menu)

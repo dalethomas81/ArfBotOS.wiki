@@ -1,4 +1,6 @@
-The vision system in ArfBotOS uses [OpenCV](https://opencv.org/) written in [Python](https://pypi.org/project/opencv-python/). The current implementation utilizes the idea of 'template matching'. The algorithms uses for this are a port of the [Fast Template Matching](https://github.com/DennisLiu1993/Fastest_Image_Pattern_Matching) C++ project by DennisLiu1993.
+# Theory of Operation
+
+The vision system in ArfBotOS uses [OpenCV](https://opencv.org/) written in [Python](https://pypi.org/project/opencv-python/). The current implementation utilizes the idea of 'template matching'. The algorithms used for this are a port of the [Fast Template Matching](https://github.com/DennisLiu1993/Fastest_Image_Pattern_Matching) C++ project by DennisLiu1993.
 
 The way that ArfBotOS is able to run Python scripts from the Codesys runtime is via sockets. The basic architecture is a Python socket server running on the Pi that recieves commands from the client (Codesys runtime) like `sudo python /var/opt/codesys/PlcLogic/Application/Vision/TemplateMatch.py -s /var/opt/codesys/PlcLogic/visu/outputimage.jpg -t /var/opt/codesys/PlcLogic/Application/Vision/Template3.JPG -i 2 -j 0.0 -k 0.8 -l 90.0 -d true -w 2016 -h 2000`.  
 <img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/vision-locate-image-call.JPG" alt="menu" width="600"/>  
@@ -22,4 +24,43 @@ The server will run the vision program and return results to the server in the f
 
 The vision command processor parses the results and stores them in a vision register per your program commands designation.  
 <img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/vision-locate-image-result-plc.JPG" alt="menu" width="600"/>  
-<img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/vision-locate-image-result-cmd.JPG" alt="menu" width="600"/>
+<img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/vision-locate-image-result-cmd.JPG" alt="menu" width="600"/>  
+
+# Calibration
+Create a program that will calibrate the vision. Here the first step will move the robot to the pose 2 position. Then it will move to the camera position (in this case the camera is attached to the robot). Finally, the program will run the calibration command.  
+<img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/vision-calibation-program.JPG" alt="menu" width="600"/>  
+
+Place a calibration checkerboard in the region of interest (this will be where you will use the vision system to search for parts) then run the program from the *Main* HMI. Once the program is finished and if the calibration was successful, you will will the results in the vision window with the mapping of the checkerboard overlayed the resulting image.  
+<img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/vision-calibation-result.JPG" alt="menu" width="600"/>  
+
+## Calibration Files
+The results of the calibration are stored here `/var/opt/codesys/PlcLogic/Application/Vision/cal.yaml`. Additionally, there is a file in this location called `roi.yaml`. This file is used to narrow down the region of interest for the vision program to search (this helps speed up the pattern matching algorithm). As of now, this file is static but being able to set this is on the roadmap. For now, the default ROI is set for a 640 x 400 image (you will need to manually change this if you are wanting to capture images of a different size).  
+<img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/vision-calibation-roi.JPG" alt="menu" width="600"/> 
+
+## Templates
+In order to use template matching, you will first need a template. You can manually place template files here `/var/opt/codesys/PlcLogic/Application/Vision/Templates` or you can create a template using the Template Utility of ArfBotOS. (note: the method to do this is highly experimental and unrefined).
+
+Navigate to this site in your browser to access the Template Utility. `http://arfbot.local:5000/`.  
+<img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/vision-template-utility.JPG" alt="menu" width="600"/>  
+
+The Template Utility allows you to capture an image and crop it to create the image to search. Then you can give the template a name and it will save locally (see the file path mentioned above).
+
+Once you have captured an image, you can left-click and drag as if you were cropping the image. Once you release the left-click, a new image will display in the bottom right. You can now name this image in the Template Name box at the bottom.  
+<img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/vision-template-cropped.JPG" alt="menu" width="600"/>  
+
+Note: currently the Template Utility is programmed to capture 640 x 400 images. This is important as this will also need to be the same size image you configure the Vision Processor to capture.  
+
+Once you have saved the template, you can navigate to the Files using the link at the top of the page. This will show each template saved in the Template folder and allow you to view them by clicking on them or delete them.
+<img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/vision-template-file.JPG" alt="menu" width="600"/>  
+
+## Testing
+Now that the vision system is calibrated and a template has been created, a Locate program can be created using the Vision Processor command.  
+
+Click on a program step in your test program and press the Vision button. This will bring up the Vision Processor dialog and allow configuration. Fill in the template name that was saved earlier and choose a result index (this is the vision register where the vision results will be stored. This can be used to pick the object with the robot provided either the PC1 or PC2 coordinate spaces are configured for the calibrated vision coordinate space - more on how to test that later.)  
+<img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/vision-locate-test.JPG" alt="menu" width="600"/>  
+
+When ready to test, select the Program from the *Main* HMI screen and press *START*. Once the vision program is complete, the resulting image will be displayed in the lower-right corner. (The plan is to have the background around the image turn red if no part was located).  
+<img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/vision-locate-test-result-image.JPG" alt="menu" width="600"/>  
+
+Additionally, the vision register will contain the results of the position of the part.  
+<img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/vision-locate-test-result-register.JPG" alt="menu" width="600"/> 

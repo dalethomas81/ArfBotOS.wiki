@@ -1,5 +1,45 @@
 # Electrical Installation
-Electrical installation will depend on which robot you are using. I will include detailed instructions for the AR4 from [Annin Robotics](https://www.anninrobotics.com/) as it is the robot that was used to develop ArfBotOS. As any other robots are used with ArfBotOS, instructions will be added for them as well.
+Electrical installation will depend on which robot you are using. I will include detailed instructions for the AR4 from [Annin Robotics](https://www.anninrobotics.com/) as it is the robot that was used to develop ArfBotOS. As any other robots are used with ArfBotOS, instructions will be added for them as well.  
+
+TODO: add Fritzing
+
+## i2c
+There are 2 i2c buses on the Raspberry Pi. Bus 0 we are using to communicate with the Teensy. Bus 1 is used to communicate with the Adafruit PWM card (this is for driving the hobby servos).  
+
+Pins 18 and 19 on the Teensy are reserved for i2c. This was an issue because the AR4 uses those pins for encoder feedback. There were some empty pins that we could move the encoder wires to but they did not support interrupts. So there are basically 2 deviations needed from the stock AR4 wiring.  
+
+<img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/raspberry-pi-pinout.JPG" alt="menu" width="600"/>  
+<img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/teensy-pinout.JPG" alt="menu" width="600"/>  
+<img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/adafruit-pwm-pinout.JPG" alt="menu" width="600"/>  
+
+## I/O Mapping
+There are 12 total inputs and 12 total outputs. I/O 0-7 are mapped to the GPIO of the Raspberry Pi and I/O 8-11 are mapped to the GPIO of the Teensy as follows:  
+
+- input 0 pi gpio 4
+- input 1 pi gpio 5
+- input 2 pi gpio 6
+- input 3 pi gpio 13
+- input 4 pi gpio 17
+- input 5 pi gpio 22
+- input 6 pi gpio 26
+- input 7 pi gpio 27
+- input 8 teensy gpio 34
+- input 9 teensy gpio 35
+- input 10 teensy gpio 40
+- input 11 teensy gpio 41
+
+- output 0 pi gpio 12
+- output 1 pi gpio 16
+- output 2 pi gpio 18
+- output 3 pi gpio 20
+- output 4 pi gpio 21
+- output 5 pi gpio 23
+- output 6 pi gpio 24
+- output 7 pi gpio 25
+- output 8 teensy gpio 12
+- output 9 teensy gpio 13
+- output 10 teensy gpio 32
+- output 11 teensy gpio 33
 
 # Software Installation
 
@@ -251,3 +291,10 @@ Command=AllowAll
 - https://www.codesys.com/the-system/licensing.html
 - https://help.codesys.com/webapp/_rbp_license;product=CODESYS_Control_for_Raspberry_Pi_SL
 - https://forge.codesys.com/forge/talk/Runtime/thread/1090ef8b0e/#8c32
+
+## Installing Arduino
+The pulsing of the stepper drives and the reading of the encoders is all handled with the Teensy board running Arduino compiled C++ code. This information is passed to and from the Raspberry Pi via i2c where the information is processed in the the Codesys motion control libraries.  
+
+To compile and upload the Arduino code to the Teensy board, you will need to install 2 pieces of software on your development PC. The Arduino IDE found [here](https://www.arduino.cc/en/software) and the Teensyduino add-on using the instructions found [here](https://www.pjrc.com/teensy/td_download.html).  
+
+You will also need to install the [digitalWriteFast](https://www.arduino.cc/reference/en/libraries/digitalwritefast/) library using the library manager of Arduino.  

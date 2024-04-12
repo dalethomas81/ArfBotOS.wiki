@@ -59,8 +59,8 @@ Now that the vision system is calibrated and a template has been created, a Loca
 Click on a program step in your test program and press the Vision button. This will bring up the Vision Processor dialog and allow configuration. Fill in the template name that was saved earlier and choose a result index (this is the vision register where the vision results will be stored. This can be used to pick the object with the robot provided either the PC1 or PC2 coordinate spaces are configured for the calibrated vision coordinate space - more on how to test that later.)  
 <img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/vision-locate-test.JPG" alt="menu" width="600"/>  
 
-When ready to test, select the Program from the *Main* HMI screen and press *START*. Once the vision program is complete, the resulting image will be displayed in the lower-right corner. (The plan is to have the background around the image turn red if no part was located).  
+When ready to test, select the Program from the *Main* HMI screen and press *START*. Once the vision program is complete, the resulting image will be displayed in the lower-right corner.  
 <img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/vision-locate-test-result-image.JPG" alt="menu" width="600"/>  
 
-Additionally, the vision register will contain the results of the position of the part.  
+The vision register will contain the results of the position of the part (x, y, angle of rotation, and scale). The I/O register will contain the number of parts found (this number can be used to know of a part was found and if a pick should take place). If multiple parts are found, the results will increment through the vision register with the next found object being stored in the next register.  
 <img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/vision-locate-test-result-register.JPG" alt="menu" width="600"/> 

@@ -15,31 +15,20 @@ Pins 18 and 19 on the Teensy are reserved for i2c. This was an issue because the
 ## I/O Mapping
 There are 12 total inputs and 12 total outputs. I/O 0-7 are mapped to the GPIO of the Raspberry Pi and I/O 8-11 are mapped to the GPIO of the Teensy as follows:  
 
-- input 0 pi gpio 4
-- input 1 pi gpio 5
-- input 2 pi gpio 6
-- input 3 pi gpio 13
-- input 4 pi gpio 17
-- input 5 pi gpio 22
-- input 6 pi gpio 26
-- input 7 pi gpio 27
-- input 8 teensy gpio 34
-- input 9 teensy gpio 35
-- input 10 teensy gpio 40
-- input 11 teensy gpio 41
-
-- output 0 pi gpio 12
-- output 1 pi gpio 16
-- output 2 pi gpio 18
-- output 3 pi gpio 20
-- output 4 pi gpio 21
-- output 5 pi gpio 23
-- output 6 pi gpio 24
-- output 7 pi gpio 25
-- output 8 teensy gpio 12
-- output 9 teensy gpio 13
-- output 10 teensy gpio 32
-- output 11 teensy gpio 33
+| input | location |      | output | location |
+| ----- | -------- | ---- | ------ | -------- |
+| 0 | pi gpio 4 | | 0 | pi gpio 12 |
+| 1 | pi gpio 5 | | 1 | pi gpio 16 |
+| 2 | pi gpio 6 | | 2 | pi gpio 18 |
+| 3 | pi gpio 13 | | 3 | pi gpio 20 |
+| 4 | pi gpio 17 | | 4 | pi gpio 21 |
+| 5 | pi gpio 22 | | 5 | pi gpio 23 |
+| 6 | pi gpio 26 | | 6 | pi gpio 24 |
+| 7 | pi gpio 27 | | 7 | pi gpio 25 |
+| 8 | teensy gpio 34 | | 8 | teensy gpio 12 |
+| 9 | teensy gpio 35 | | 9 | teensy gpio 13 |
+| 10 | teensy gpio 40 | | 10 | teensy gpio 32 |
+| 11 | teensy gpio 41 | | 11 | teensy gpio 33 |
 
 # Software Installation
 

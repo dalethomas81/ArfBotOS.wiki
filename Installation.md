@@ -55,18 +55,16 @@ Electrical installation will depend on which robot you are using. I will include
 
 ### Configuring Arducam
 1. from an SSH session open the boot config file `sudo nano /boot/firmware/config.txt`
-2. add these lines to the config file `camera_auto_detect=0` and `dtoverlay=imx477`
+2. add these lines to the config file `camera_auto_detect=0` and `dtoverlay=imx477` (under `[ALL]`)
 3. type `ctrl + x` then `y` then `enter` to save and close the config file in nano.
 
 #### references: 
 - https://www.arducam.com/product/12-3mp-imx477-hq-camera-module-b024001/
-- https://www.uctronics.com/download/Amazon/B024001_Manual.pdf
 - https://content.helpme-codesys.com/en/CODESYS%20Control/_rtsl_linux_rbp_examples_camera.html
 
 ### Installing OpenCV
 1. from an SSH seesion run this command to install OpenCV `sudo apt-get install python3-opencv`
-2. open the raspberry pi configuration with this command `sudo raspi-config`
-3. verify installation and version by typing the following commands. `python` `import cv2 as cv` `print(cv.__version__)`
+2. verify installation and version by typing the following commands. `python` `import cv2 as cv` `print(cv.__version__)`
 TODO: is this command needed? `pip install "picamera[array]"`
 
 #### references:

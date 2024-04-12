@@ -28,14 +28,14 @@ The vision command processor parses the results and stores them in a vision regi
 
 # Calibration
 Create a program that will calibrate the vision. Here the first step will move the robot to the pose 2 position. Then it will move to the camera position (in this case the camera is attached to the robot). Finally, the program will run the calibration command.  
-<img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/vision-calibation-program.JPG" alt="menu" width="600"/>  
+<img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/vision-calibration-program.JPG" alt="menu" width="600"/>  
 
 Place a calibration checkerboard in the region of interest (this will be where you will use the vision system to search for parts) then run the program from the *Main* HMI. Once the program is finished and if the calibration was successful, you will will the results in the vision window with the mapping of the checkerboard overlayed the resulting image.  
-<img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/vision-calibation-result.JPG" alt="menu" width="600"/>  
+<img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/vision-calibration-result.JPG" alt="menu" width="600"/>  
 
 ## Calibration Files
 The results of the calibration are stored here `/var/opt/codesys/PlcLogic/Application/Vision/cal.yaml`. Additionally, there is a file in this location called `roi.yaml`. This file is used to narrow down the region of interest for the vision program to search (this helps speed up the pattern matching algorithm). As of now, this file is static but being able to set this is on the roadmap. For now, the default ROI is set for a 640 x 400 image (you will need to manually change this if you are wanting to capture images of a different size).  
-<img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/vision-calibation-roi.JPG" alt="menu" width="600"/> 
+<img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/vision-calibration-roi.JPG" alt="menu" width="600"/> 
 
 ## Templates
 In order to use template matching, you will first need a template. You can manually place template files here `/var/opt/codesys/PlcLogic/Application/Vision/Templates` or you can create a template using the Template Utility of ArfBotOS. (note: the method to do this is highly experimental and unrefined).

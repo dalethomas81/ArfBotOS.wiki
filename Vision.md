@@ -1,8 +1,7 @@
 # Theory of Operation
-
 The vision system in ArfBotOS uses [OpenCV](https://opencv.org/) written in [Python](https://pypi.org/project/opencv-python/). The current implementation utilizes the idea of 'template matching'. The algorithms used for this are a port of the [Fast Template Matching](https://github.com/DennisLiu1993/Fastest_Image_Pattern_Matching) C++ project by DennisLiu1993.
 
-The way that ArfBotOS is able to run Python scripts from the Codesys runtime is via sockets. The basic architecture is a Python socket server running on the Pi that recieves commands from the client (Codesys runtime) like `sudo python /var/opt/codesys/PlcLogic/Application/Vision/TemplateMatch.py -s /var/opt/codesys/PlcLogic/visu/outputimage.jpg -t /var/opt/codesys/PlcLogic/Application/Vision/Template3.JPG -i 2 -j 0.0 -k 0.8 -l 90.0 -d true -w 2016 -h 2000`.  
+The way that ArfBotOS is able to run Python scripts from the Codesys runtime is via sockets. The basic architecture is a Python socket server running on the Pi that receives commands from the client (Codesys runtime) like `sudo python /var/opt/codesys/PlcLogic/Application/Vision/TemplateMatch.py -s /var/opt/codesys/PlcLogic/visu/outputimage.jpg -t /var/opt/codesys/PlcLogic/Application/Vision/Template3.JPG -i 2 -j 0.0 -k 0.8 -l 90.0 -d true -w 2016 -h 2000`.  
 <img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/vision-locate-image-call.JPG" alt="menu" width="600"/>  
 
 This tells the server to run the `TemplateMatch.py` vision program and output the result image to `outputimage.jpg` and search the captured image for the `Template3.JPG` template. Additionally, the below parameters:
@@ -25,6 +24,20 @@ The server will run the vision program and return results to the server in the f
 The vision command processor parses the results and stores them in a vision register per your program commands designation.  
 <img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/vision-locate-image-result-plc.JPG" alt="menu" width="600"/>  
 <img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/vision-locate-image-result-cmd.JPG" alt="menu" width="600"/>  
+
+**Note:** since the vision system utilizes sockets, it can easily be run on a different Raspberry Pi. It is recommended to run the vision on a separate Raspberry Pi 5 with 64-bit architecture.
+
+# Remote Vision System
+To get the best performance from the vision system, you will want to install it on a Raspberry Pi 5 with 64-bit architecture. Once this is done, you can change the Ip address of the vision system on the *Programming* HMI.  
+<img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/vision-settings.JPG" alt="menu" width="600"/>  
+
+To install the vision system on a separate Raspberry Pi, you can follow the vision related setup in the installation manual under Software Installation including the following:
+1. Install Raspberry Pi OS 64-bit Lite (Lite is optional as we won't use the desktop)
+2. Enable i2c from `raspi-config`.
+3. Configure Arducam.
+4. Install OpenCV.
+5. Install the Vision Command Service and copy over vision files. (You will need to manually create directories).
+6. Install the Vision Web Utility Service and copy over the server files.
 
 # Calibration
 Create a program that will calibrate the vision. Here the first step will move the robot to the pose 2 position. Then it will move to the camera position (in this case the camera is attached to the robot). Finally, the program will run the calibration command.  

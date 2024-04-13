@@ -40,7 +40,7 @@ There are 12 total inputs and 12 total outputs. I/O 0-7 are mapped to the GPIO o
 - 16gb micro sd card or larger (smaller makes backups easier)
 - sd card to usb adapter (or other solution for connecting sd card to pc)
 
-### Imagining the Disk:
+### Imaging the Disk:
 1. install/open raspberry pi imager. https://www.raspberrypi.com/software/
 2. insert sd card into dev pc
 3. choose raspberry pi device from dropdown (raspberry pi 4)
@@ -77,7 +77,8 @@ There are 12 total inputs and 12 total outputs. I/O 0-7 are mapped to the GPIO o
 6. if you would like to reboot now you can type `sudo reboot now`. otherwise you will need to reboot later for i2c to work.
 
 #### notes: 
-- if you would like to enable the second i2c port temporarily you can enter this in the command line. it will persist until a restart of the os. `dtoverlay i2c-gpio bus=2 i2c_gpio_sda=22 i2c_gpio_scl=23`  
+- if you would like to enable the second i2c port temporarily you can enter this in the command line. it will persist until a restart of the os. `dtoverlay i2c-gpio bus=2 i2c_gpio_sda=22 i2c_gpio_scl=23` 
+- run this command to see the available i2c busses `ls /dev` and subsequently scan the busses with this command `sudo i2cdetect -y <bus id>` 
 
 #### references: 
 - https://medium.com/cemac/creating-multiple-i2c-ports-on-a-raspberry-pi-e31ce72a3eb2
@@ -156,7 +157,8 @@ ExecStart=/usr/bin/flask run -h arfbot.local -p 5000
 WantedBy=multi-user.target
 ```
 4. type `ctrl + x` then `y` then `enter` to save and close the config file in nano.
-5. run the following commands to start the service. (note if you are following along the installation in chronological order, then we have not installed the python scripts yet and as such the service will fail. we will install them later but we want to enable the service here at least)
+5. copy the `ArfBotOS/OpenCV/VisionWebServer` folder to `/var/opt/codesys/PlcLogic/Application/Vision/VisionWebServer`.
+6. run the following commands to start the service.
 - `sudo systemctl daemon-reload`
 - `sudo systemctl enable VisionWeb.service`
 - `sudo systemctl start VisionWeb.service` (optional)

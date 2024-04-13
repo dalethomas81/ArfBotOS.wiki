@@ -31,3 +31,19 @@ On initialization for the first time, ArfBotOS will load demo programs into the 
 1. From the *Main* HMI screen, select the PCS1 Corners program and press start.
 2. The robot will begin moving to the PCS_1 Coordinate system and will run the TCP along all for corners and the return to Pose 2.  
 ![image](https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/hmi-main-pcs-corners.JPG)
+
+## Command Processors
+
+### Move Processor
+
+### Vision Processor
+
+### CNC Processor
+
+### Variable Processor
+
+### Logic Processor
+
+### Pause Processor
+
+### Output Processor

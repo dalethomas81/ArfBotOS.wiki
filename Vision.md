@@ -47,10 +47,11 @@ Place a calibration checkerboard in the region of interest (this will be where y
 <img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/vision-calibration-result.JPG" alt="menu" width="600"/>  
 
 The origin and x/y directions are determined by the orientation of the checkerboard. This is very important to know when setting the offset for the part coordinate systems PC1 or PC2. For example, in this calibration the origin is at the top left of the image and the x+ direction traverses left to right across the top row of checkers. Additionally, the y+ direction traverses top to bottom across the left column of checkers. You will want to calibrate the part coordinated system such that this orientation matches.  
-<img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/vision-calibration-orientation1.JPG" alt="menu" width="600"/>  
+<img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/vision-calibration-origin1.JPG" alt="menu" width="600"/>  
+
 
 In this example, the checkboard is oriented much differently. As such, the origin is near the bottom right of the image with the x+ and y+ directions extending out away from the checkerboard.  
-<img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/vision-calibration-orientation2.JPG" alt="menu" width="600"/>  
+<img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/vision-calibration-origin2.JPG" alt="menu" width="600"/>  
 
 ### Reference:
 - https://docs.opencv.org/4.x/dc/dbb/tutorial_py_calibration.html  

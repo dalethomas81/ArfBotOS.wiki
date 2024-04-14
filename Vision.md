@@ -46,11 +46,20 @@ Create a program that will calibrate the vision. Here the first step will move t
 Place a calibration checkerboard in the region of interest (this will be where you will use the vision system to search for parts) then run the program from the *Main* HMI. Once the program is finished and if the calibration was successful, you will will the results in the vision window with the mapping of the checkerboard overlayed the resulting image.  
 <img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/vision-calibration-result.JPG" alt="menu" width="600"/>  
 
+The origin and x/y directions are determined by the orientation of the checkerboard. This is very important to know when setting the offset for the part coordinate systems PC1 or PC2. For example, in this calibration the origin is at the top left of the image and the x+ direction traverses left to right across the top row of checkers. Additionally, the y+ direction traverses top to bottom across the left column of checkers. You will want to calibrate the part coordinated system such that this orientation matches.  
+<img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/vision-calibration-orientation1.JPG" alt="menu" width="600"/>  
+
+In this example, the checkboard is oriented much differently. As such, the origin is near the bottom right of the image with the x+ and y+ directions extending out away from the checkerboard.  
+<img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/vision-calibration-orientation2.JPG" alt="menu" width="600"/>  
+
+### Reference:
+- https://docs.opencv.org/4.x/dc/dbb/tutorial_py_calibration.html  
+
 ## Calibration Files
 The results of the calibration are stored here `/var/opt/codesys/PlcLogic/Application/Vision/cal.yaml`. Additionally, there is a file in this location called `roi.yaml`. This file is used to narrow down the region of interest for the vision program to search (this helps speed up the pattern matching algorithm). As of now, this file is static but being able to set this is on the roadmap. For now, the default ROI is set for a 640 x 400 image (you will need to manually change this if you are wanting to capture images of a different size).  
 <img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/vision-calibration-roi.JPG" alt="menu" width="600"/> 
 
-## Templates
+# Templates
 In order to use template matching, you will first need a template. You can manually place template files here `/var/opt/codesys/PlcLogic/Application/Vision/Templates` or you can create a template using the Template Utility of ArfBotOS. (note: the method to do this is highly experimental and unrefined).
 
 Navigate to this site in your browser to access the Template Utility. `http://arfbot.local:5000/`.  
@@ -66,7 +75,7 @@ Note: currently the Template Utility is programmed to capture 640 x 400 images. 
 Once you have saved the template, you can navigate to the Files using the link at the top of the page. This will show each template saved in the Template folder and allow you to view them by clicking on them or delete them.
 <img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/vision-template-file.JPG" alt="menu" width="600"/>  
 
-## Testing
+# Testing
 Now that the vision system is calibrated and a template has been created, a Locate program can be created using the Vision Processor command.  
 
 Click on a program step in your test program and press the Vision button. This will bring up the Vision Processor dialog and allow configuration. Fill in the template name that was saved earlier and choose a result index (this is the vision register where the vision results will be stored. This can be used to pick the object with the robot provided either the PC1 or PC2 coordinate spaces are configured for the calibrated vision coordinate space - more on how to test that later.)  

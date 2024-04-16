@@ -63,15 +63,14 @@ The results of the calibration are stored here `/var/opt/codesys/PlcLogic/Applic
 # Templates
 In order to use template matching, you will first need a template. You can manually place template files here `/var/opt/codesys/PlcLogic/Application/Vision/Templates` or you can create a template using the Template Utility of ArfBotOS. (note: the method to do this is highly experimental and unrefined).
 
-Navigate to this site in your browser to access the Template Utility. `http://arfbot.local:5000/`.  
-<img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/vision-template-utility.JPG" alt="menu" width="600"/>  
+Navigate to this site in your browser to access the Template Utility: `http://arfbot.local:5000/`. Alternatively you can access the utility from the Vision HMI button.  
 
 The Template Utility allows you to capture an image and crop it to create the image to search. Then you can give the template a name and it will save locally (see the file path mentioned above).
 
-Once you have captured an image, you can left-click and drag as if you were cropping the image. Once you release the left-click, a new image will display in the bottom right. You can now name this image in the Template Name box at the bottom.  
-<img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/vision-template-cropped.JPG" alt="menu" width="600"/>  
+Once you have captured an image, you can left-click and drag to crop the image. Once you release the left-click, a new image will display in the bottom right. You can now name this image in the Template Name box at the bottom.  
+<img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/vision-template-utility.JPG" alt="menu" width="600"/>  
 
-Note: currently the Template Utility is programmed to capture 640 x 400 images. This is important as this will also need to be the same size image you configure the Vision Processor to capture.  
+Note: the width and height of the captured image is important as this will also need to be the same size image you configure the Vision Processor to capture. This way, the dimensions of the template are proportional to the image you are searching in template matching.  
 
 Once you have saved the template, you can navigate to the Files using the link at the top of the page. This will show each template saved in the Template folder and allow you to view them by clicking on them or delete them.
 <img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/vision-template-file.JPG" alt="menu" width="600"/>  

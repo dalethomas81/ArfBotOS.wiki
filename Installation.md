@@ -72,13 +72,15 @@ There are 12 total inputs and 12 total outputs. I/O 0-7 are mapped to the GPIO o
 1. from an SSH session install i2c tools `sudo apt install i2c-tools`
 2. configure the boot config file `sudo nano /boot/firmware/config.txt`
 3. add this line to the config file to enable the second 12c port `dtoverlay=i2c-gpio,bus=2,i2c_gpio_sda=22,i2c_gpio_scl=23`
-4. type `ctrl + x` then `y` then `enter` to save and close the config file in nano.  
-5. to enable i2c type `sudo raspi-config` into command line. navigate to 'Interface Options'->'I2C' and select 'Yes' then 'Ok' then 'Finish'
-6. if you would like to reboot now you can type `sudo reboot now`. otherwise you will need to reboot later for i2c to work.
+4. find the line that says `dtparam=i2c_arm=on` and change it to `dtparam=i2c_arm=on,i2c_arm_baudrate=400000` (faster bus speed means we can transfer motion data faster - which is important)
+5. type `ctrl + x` then `y` then `enter` to save and close the config file in nano.  
+6. to enable i2c type `sudo raspi-config` into command line. navigate to 'Interface Options'->'I2C' and select 'Yes' then 'Ok' then 'Finish'
+7. if you would like to reboot now you can type `sudo reboot now`. otherwise you will need to reboot later for i2c to work.
 
 #### notes: 
 - if you would like to enable the second i2c port temporarily you can enter this in the command line. it will persist until a restart of the os. `dtoverlay i2c-gpio bus=2 i2c_gpio_sda=22 i2c_gpio_scl=23` 
 - run this command to see the available i2c busses `ls /dev` and subsequently scan the busses with this command `sudo i2cdetect -y <bus id>` 
+- to use a different baud rate for i2c, you can add the following line in the config file: `dtparam=i2c_arm=on,i2c_arm_baudrate=400000`
 
 #### references: 
 - https://medium.com/cemac/creating-multiple-i2c-ports-on-a-raspberry-pi-e31ce72a3eb2
@@ -169,7 +171,7 @@ WantedBy=multi-user.target
 - https://blog.miguelgrinberg.com/post/running-a-flask-application-as-a-service-with-systemd
 
 ### Install Controller Service
-1. run the following command to clone pydualsense to your raspberry pi: `git clone https://github.com/flok/pydualsense` (this will make the next step easier)
+1. run the following command to clone pydualsense to your raspberry pi: `git clone https://github.com/flok/pydualsense` (this will make the next step easier) (note there is a bug in the original pydualsense. until that is fixed you will need to copy some files from my repository to get the controller working.)
 2. run the following commands to install pydualsense:
 - `sudo cp pydualsense/70-ps5-controller.rules /etc/udev/rules.d` (note the path to the rules file is where you cloned the repo in step 1)
 - `sudo udevadm control --reload-rules`
@@ -200,8 +202,12 @@ WantedBy=multi-user.target
 - `sudo systemctl start DualSenseController.service` (optional)
 - `sudo systemctl status DualSenseController.service` (optional - will see failed here if script not installed)
 
+#### special instruction:
+There is a bug in flok's version of pydualsense. Until that is fixed, please clone my repo `https://github.com/dalethomas81/pydualsense` and copy the pydualsense folder over to `/var/opt/codesys/PlcLogic/Application/Controller`.
+
 #### references:
 - https://github.com/flok/pydualsense
+- https://github.com/dalethomas81/pydualsense
 
 ### Connecting DualSense Playstation Controller
 1. run the following command to open Bluetooth control: `bluetoothctl`

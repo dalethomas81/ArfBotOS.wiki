@@ -13,7 +13,7 @@ Pins 18 and 19 on the Teensy are reserved for i2c. This was an issue because the
 <img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/adafruit-pwm-pinout.JPG" alt="menu" width="600"/>  
 
 ## I/O Mapping
-There are 12 total inputs and 12 total outputs. I/O 0-7 are mapped to the GPIO of the Raspberry Pi and I/O 8-11 are mapped to the GPIO of the Teensy as follows:  
+There are 12 total digital inputs and 12 total digital outputs. I/O 0-7 are mapped to the GPIO of the Raspberry Pi and I/O 8-11 are mapped to the GPIO of the Teensy as follows:  
 
 | input | location |      | output | location |
 | ----- | -------- | ---- | ------ | -------- |
@@ -124,7 +124,15 @@ ExecStart=/usr/bin/python /var/opt/codesys/PlcLogic/Application/Vision/PyServer.
 WantedBy=multi-user.target
 ```
 3. type `ctrl + x` then `y` then `enter` to save and close the config file in nano.
-4. run the following commands to start the service. (note if you are following along the installation in chronological order, then we have not installed the python scripts yet and as such the service will fail. we will install them later but we want to enable the service here at least)
+4. copy the following files to `/var/opt/codesys/PlcLogic/Application/Vision/`:
+- `/ArfbotOS/OpenCV/SocketServer/PyServer.py`
+- `/ArfbotOS/OpenCV/ImageCapture/CaptureImage.py`
+- `/ArfbotOS/OpenCV/FastTemplateMatching/FastTemplateMatching.py`
+- `/ArfbotOS/OpenCV/FastTemplateMatching/cal.yaml`
+- `/ArfbotOS/OpenCV/FastTemplateMatching/roi.yaml`
+- `/ArfbotOS/OpenCV/CameraCalibration/CalibrateCamera.py`
+(hint: if you are copying from Windows you can use this command `scp -r <local directory> user@host.host:<remote>` from Windows command prompt. You may also need to make the directories if they do not exist with the following command in bash `sudo mkdir -p /var/opt/codesystemp/PlcLogic/Application/Vision/`. You may also need to set the owner of the directories before you are able to copy over to them with this command in bash `sudo chown -R <user> /var/opt/codesys`.)
+5. run the following commands to start the service.
 - `sudo systemctl daemon-reload`
 - `sudo systemctl enable PyServer.service`
 - `sudo systemctl start PyServer.service` (optional)
@@ -159,12 +167,14 @@ ExecStart=/usr/bin/flask run -h arfbot.local -p 5000
 WantedBy=multi-user.target
 ```
 4. type `ctrl + x` then `y` then `enter` to save and close the config file in nano.
-5. copy the `ArfBotOS/OpenCV/VisionWebServer` folder to `/var/opt/codesys/PlcLogic/Application/Vision/VisionWebServer`.
+5. copy the `ArfBotOS/OpenCV/VisionWebServer` folder to `/var/opt/codesys/PlcLogic/Application/Vision/VisionWebServer`. (hint: if you are copying from Windows you can use this command `scp -r <local directory> user@host.host:<remote>` from Windows command prompt. You may also need to make the directories if they do not exist with the following command in bash `sudo mkdir -p /var/opt/codesystemp/PlcLogic/Application/Vision/`. You may also need to set the owner of the directories before you are able to copy over to them with this command in bash `sudo chown -R <user> /var/opt/codesys`.)
 6. run the following commands to start the service.
 - `sudo systemctl daemon-reload`
 - `sudo systemctl enable VisionWeb.service`
 - `sudo systemctl start VisionWeb.service` (optional)
 - `sudo systemctl status VisionWeb.service` (optional - will see failed here if script not installed)
+7. restart using the following command `sudo reboot now`.
+8. test the service is working by navigating to this url from a web browser on your network `arfbot.local:5000`.
 
 #### references:
 - https://blog.miguelgrinberg.com/post/the-flask-mega-tutorial-part-i-hello-world

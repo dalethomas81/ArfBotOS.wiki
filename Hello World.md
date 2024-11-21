@@ -4,11 +4,11 @@ If you have ArfBotOS running and want to test out the robot, follow the instruct
 ArfBotOS host a web-based HMI to make it convenient to program and control from any device. If you followed the installation procedure, the website for ArfBotOS should be http://arfbot:8080/webvisu.htm
 
 ## Homing
-1. Navigate to the the HMI and enable the robot by pressing the *Enable* button on the top left. You should hear the drives enable.
+1. Navigate to the the HMI and enable the robot by pressing the *Enable* button on the top left. This will send the enable signal to the Teensy drive controller.
 
 2. Make sure the robot has enough space to move and home the robot by pressing the *Home* button. Once the robot finishes homing the green *Homed* light will illuminate. 
 
-3. Once the robot is homed it should end up with all axes at the 0 degree position.
+3. Once the robot is homed it should end up with all axes at the 0 degree position. _Note: change `Flag 44` on the Programs screen if you would like the robot to take pose 2 after homing._
 
 ## Jogging
 1. Navigate to the *JOGGING* screen and notice the *Pose* buttons on the left side. There are 5 dedicated position registers for storing pose positions. Two of these positions are initialized when ArfBotOS boots for the first time. Press **Pose 1** to move the robot. *Note: the pose positions can be found on the PROGRAMS screen in Stored Positions 34-38*
@@ -25,7 +25,7 @@ ArfBotOS host a web-based HMI to make it convenient to program and control from 
 *Note: if you are unfamiliar with Euler angles, study [this](https://en.wikipedia.org/wiki/Euler_angles) page. Additionally, search Youtube and other sites on information about 6-axis robot coordinate systems.
 
 ## Demo Programs
-On initialization for the first time, ArfBotOS will load demo programs into the memory. Hint: you can delete and modify these programs as you like. You can restore ArfBotOS back to factory by cleraring `Flag 49` and restarting.  
+On initialization for the first time, ArfBotOS will load demo programs into the memory. Hint: you can delete and modify these programs as you like. You can restore ArfBotOS back to factory by clearing `Flag 49` and restarting.  
 ![image](https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/hmi-programs-flag-initialized.JPG)
 
 1. From the *Main* HMI screen, select the PCS1 Corners program and press start.
@@ -35,15 +35,22 @@ On initialization for the first time, ArfBotOS will load demo programs into the 
 ## Command Processors
 
 ### Move Processor
+_TODO: documentation coming soon._
 
 ### Vision Processor
+_TODO: documentation coming soon._
 
 ### CNC Processor
+_TODO: documentation coming soon._
 
 ### Variable Processor
+_TODO: documentation coming soon._
 
 ### Logic Processor
+_TODO: documentation coming soon._
 
 ### Pause Processor
+_TODO: documentation coming soon._
 
 ### Output Processor
+_TODO: documentation coming soon._

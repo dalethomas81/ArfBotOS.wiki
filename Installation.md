@@ -46,7 +46,7 @@ For this, we will need the following components:
 - Arducam for Raspberry Pi HQ Camera 12.3MP IMX477
 - Arducam CSI to HDMI Adapter Board
 - Arducam CS-Mount Lens Kit
-- HDMI cable long enough to reach from the raspberry to the camera
+- HDMI cable long enough to reach from the Raspberry to the camera
 
 # Software Installation
 
@@ -54,40 +54,40 @@ For this, we will need the following components:
 
 #### Needed:
 - development pc running Windows
-- Raspberry Pi 4 with 4gb ram or greater
+- Raspberry Pi 4 with 4gb ram or greater (CODESYS now supports Raspberry Pi 5 but this has not been test with ArfBotOS)
 - 16gb micro sd card or larger (smaller makes backups easier)
 - sd card to usb adapter (or other solution for connecting sd card to pc)
 
 ### Imaging the Disk:
-1. install/open raspberry pi imager. https://www.raspberrypi.com/software/
+1. install/open Raspberry Pi imager. https://www.Raspberrypi.com/software/
 2. insert sd card into dev pc
-3. choose raspberry pi device from dropdown (raspberry pi 4)
-4. choose operating system from dropdown (must be raspberry pi os 32-bit to make use of codesys multi-core) Note: choosing the headless option is recommended.
+3. choose Raspberry Pi device from dropdown
+4. choose operating system from dropdown (must be Raspberry Pi os 32-bit to make use of codesys multi-core) Note: choosing the headless option is recommended for performance reasons.
 5. choose storage (sd card you inserted earlier)
-6. press `ctrl + shift + x` to open advanced settings (depending on the version of raspberry pi imager you may get to this by choosing next and 'edit settings' from the prompt)
+6. press `ctrl + shift + x` to open advanced settings (depending on the version of Raspberry Pi imager you may get to this by choosing next and 'edit settings' from the prompt)
 7. on the GENERAL tab set the hostname to 'ArfBot' (recommended but not required).
-8. set username and password of the default user (recommend 'ArfBot').
+8. set username and password of the default user (recommend 'ArfBot' for username) _Note: remember this password as you will need it many times in the future!_.
 9. set the SSID and password of your wifi network.
 10. on the SERVICES tab select 'Enable SSH' and 'Use password authentication' (this will allow connecting remotely to ArfBotOS via command line).
 11. click SAVE (then YES if you were prompted to apply OS customization settings).
 12. follow the remaining prompts to start writing to the disk. this will take a bit of time.
 
 ### Booting Up and Connecting SSH
-1. insert sd card into raspberry pi and power it up. if the settings entered in the raspberry pi imager are correct, the pi should connect to your wifi already. if not begin troubleshooting there.
-2. open up a command prompt on your development pc and type `ssh ArfBot@ArfBot.local`.
-3. after the security prompt and entering your password you should be connected.
+1. insert sd card into Raspberry Pi and power it up. if the settings entered in the Raspberry Pi imager are correct, the pi should connect to your wifi already. if not begin troubleshooting there.
+2. open up a command prompt on your development pc and type `ssh ArfBot@ArfBot.local`. _Note: the format is `ssh user@host`. if there are issues here, you may need to use the ip address of your pi like `ssh user@192.168.1.1`._
+3. after the security prompt and entering your password, you should be connected.
 
 ### Backing Up The SD Card
-1. plug a new sd card into pi. (make sure card is identical size and brand or make it larger if differnt brand)
-2. run this command: `sudo dd bs=4M if=/dev/mmcblk0 of=/dev/sda`
+1. plug a new sd card into pi. (make sure card is identical size and brand or make it larger if different brand)
+2. run this command: `sudo dd bs=4M if=/dev/mmcblk0 of=/dev/sda` to copy all contents from the source SD card to the target.
 3. it will take a long time. just wait. will see activity lights on pi.
-4. boot with new card to test.
+4. boot with new card to test if the copy was successful.
 
 #### references:
-- https://raspberrystreet.com/learn/how-to-backup-raspberrypi-sdcard
+- https://Raspberrystreet.com/learn/how-to-backup-Raspberrypi-sdcard
 
 ### Configuring Arducam
-_note: ArfBot vision can run on a dedicated Raspberry Pi. This is recommended for performance reasons. If this option is chosen, this step can be performed on the Raspberry Pi dedicated for vision._  
+_note: ArfBot vision can run on a dedicated Raspberry Pi 5. This is recommended for performance reasons. If this option is chosen, this step can be performed on the Raspberry Pi 5 dedicated for vision._  
 
 1. from an SSH session open the boot config file `sudo nano /boot/firmware/config.txt`
 2. add these lines to the config file `camera_auto_detect=0` and `dtoverlay=imx477` (under `[ALL]`)
@@ -98,7 +98,7 @@ _note: ArfBot vision can run on a dedicated Raspberry Pi. This is recommended fo
 - https://content.helpme-codesys.com/en/CODESYS%20Control/_rtsl_linux_rbp_examples_camera.html
 
 ### Installing OpenCV
-_note: ArfBot vision can run on a dedicated Raspberry Pi. This is recommended for performance reasons. If this option is chosen, this step can be performed on the Raspberry Pi dedicated for vision._  
+_note: ArfBot vision can run on a dedicated Raspberry Pi 5. This is recommended for performance reasons. If this option is chosen, this step can be performed on the Raspberry Pi 5 dedicated for vision._  
 
 1. from an SSH seesion run this command to install OpenCV `sudo apt-get install python3-opencv`
 2. verify installation and version by typing the following commands. `python` `import cv2 as cv` `print(cv.__version__)`
@@ -107,11 +107,11 @@ TODO: is this command needed? `pip install "picamera[array]"`
 #### references:
 - https://docs.opencv.org/2.4/doc/tutorials/imgproc/histograms/template_matching/template_matching.html
 - https://docs.opencv.org/4.x/d4/dc6/tutorial_py_template_matching.html
-- https://pyimagesearch.com/2015/03/30/accessing-the-raspberry-pi-camera-with-opencv-and-python/
+- https://pyimagesearch.com/2015/03/30/accessing-the-Raspberry-pi-camera-with-opencv-and-python/
 - https://github.com/cozheyuanzhangde/Invariant-TemplateMatching
 
 ### Install Vision Command Service
-_note: ArfBot vision can run on a dedicated Raspberry Pi. This is recommended for performance reasons. If this option is chosen, this step can be performed on the Raspberry Pi dedicated for vision._  
+_note: ArfBot vision can run on a dedicated Raspberry Pi 5. This is recommended for performance reasons. If this option is chosen, this step can be performed on the Raspberry Pi 5 dedicated for vision._ 
 
 1. run this command to make the service file and edit in nano `sudo nano /etc/systemd/system/PyServer.service`
 2. copy and paste the following into the file:
@@ -190,7 +190,7 @@ WantedBy=multi-user.target
 - https://blog.miguelgrinberg.com/post/running-a-flask-application-as-a-service-with-systemd
 
 ### Install Controller Service
-1. run the following command to clone pydualsense to your raspberry pi: `git clone https://github.com/flok/pydualsense` (this will make the next step easier) (note there is a bug in the original pydualsense. until that is fixed you will need to copy some files from my repository to get the controller working.)
+1. run the following command to clone pydualsense to your Raspberry Pi: `git clone https://github.com/flok/pydualsense` (this will make the next step easier) (note: there is a bug in the original pydualsense. until that is fixed you will need to copy some files from my repository to get the controller working. more on that later.)
 2. run the following commands to install pydualsense:
 - `sudo cp pydualsense/70-ps5-controller.rules /etc/udev/rules.d` (note the path to the rules file is where you cloned the repo in step 1)
 - `sudo udevadm control --reload-rules`
@@ -222,7 +222,7 @@ WantedBy=multi-user.target
 - `sudo systemctl status DualSenseController.service` (optional - will see failed here if script not installed)
 
 #### special instruction:
-There is a bug in flok's version of pydualsense. Until that is fixed, please clone my repo `https://github.com/dalethomas81/pydualsense` and copy the pydualsense folder over to `/var/opt/codesys/PlcLogic/Application/Controller`.
+There is a bug in flok's version of pydualsense. Until that is fixed, please clone my repo `https://github.com/dalethomas81/pydualsense` and copy the pydualsense folder over to `/var/opt/codesys/PlcLogic/Application/Controller`. _Update: as of today, this fix has been merged into the dev branch of flok's repo. hopefully this will get merged into the next release._
 
 #### references:
 - https://github.com/flok/pydualsense
@@ -247,6 +247,7 @@ There is a bug in flok's version of pydualsense. Until that is fixed, please clo
 
 #### notes:
 - The controller will work connected via USB as well in the event that bluetooth is not working.
+- Eventually, I would like to get UI for this one the HMI.
 
 #### references:
 - https://bluedot.readthedocs.io/en/latest/pairpipi.html#using-the-command-line
@@ -254,12 +255,12 @@ There is a bug in flok's version of pydualsense. Until that is fixed, please clo
 ## Installing CODESYS
 
 ### CODESYS Development and Runtime
-1. download CODESYS dev environment 64-bit 3.5.20.3 from the CODESYS store and install. https://us.store.codesys.com/codesys.html
+1. download CODESYS dev environment 64-bit 3.5.20.3 from the [CODESYS](https://us.store.codesys.com/codesys.html) store and install it.
 2. from the Start menu of Windows open the CODESYS Installer and import the configuration located here `ArfBotOS/Codesys/ArfBot.installation-config` to install all of the required CODESYS software for ArfBot.
-3. open CODESYS dev environment and from the Tools menu choose Update Raspberry Pi.
+3. open the CODESYS dev environment and from the Tools menu choose Update Raspberry Pi.
 4. from the Raspberry Pi panel enter the username and password of the user you created when you imaged the Raspberry Pi.
-5. enter the ip address of your Raspberry pi.
-6. select install to install the CODESYS runtime onto the Raspberry Pi.
+5. enter the ip address of your Raspberry Pi.
+6. select Install to install the CODESYS runtime onto the Raspberry Pi.
 7. when prompted make sure Multicore 32-bit (ARMv7) is selected and click Close to configure the runtime. otherwise select Change.
 8. when prompted to install the gateway click Yes.
 
@@ -282,13 +283,13 @@ There is a bug in flok's version of pydualsense. Until that is fixed, please clo
 
 ### Configuring CODESYS To Run Commands In Linux
 1. run this command to open the CODESYS Control config file and edit in nano `sudo nano /etc/CODESYSControl.cfg`
-4. copy and paste the following into the file:
+2. copy and paste the following into the file:
 ```
 [SysProcess]
 Command=AllowAll
 ```
-5. type `ctrl + x` then `y` then `enter` to save and close the config file in nano.
-6. perform the same actions as above for the user file `sudo nano /etc/CODESYSControl_User.cfg` (note this file will already have an entry for `SysProcess`. You will need to over write it with this new entry)
+3. type `ctrl + x` then `y` then `enter` to save and close the config file in nano.
+4. perform the same actions as above for the user file `sudo nano /etc/CODESYSControl_User.cfg` (note this file will already have an entry for `SysProcess`. You will need to over write it with this new entry)
 
 ### CODESYS licensing
 1. You will need these 4 licenses (total $917.00USD):
@@ -297,7 +298,7 @@ Command=AllowAll
 - [SoftMotion Axis Groups/CNC Interpolators (2)](https://us.store.codesys.com/softmotion-axis-groups-cnc-1.html) $360.00USD
 - [CODESYS Visualization M](https://us.store.codesys.com/codesys-visualization-m.html) $54.00USD (comes with Control Standard license)
 
-2. CODESYS licenses are married to hardware and cannot be transferred. Meaning that if your Raspberry Pi dies, you will need to purchase licenses again. Optionally, you can purchase the CODESYS key that will allow you to assign the license to the key and move the license around to other controllers. Note that CODESYS will charge $41.99USD for shipping the key to you. [CODESYS Key](https://us.store.codesys.com/codesys-key.html)
+2. CODESYS licenses are married to hardware and cannot be transferred. Meaning that if your Raspberry Pi dies, you will need to purchase licenses again. Optionally, you can purchase the CODESYS key that will allow you to assign the license to the key and move the license around to other controllers (highly recommended!). Note that CODESYS will charge $41.99USD for shipping the key to you. [CODESYS Key](https://us.store.codesys.com/codesys-key.html)
 
 ##### notes: 
 - CODESYS uses application specific licenses for very high granularity of features. While this has its advantages, it does make figuring out what license you need for your project difficult.

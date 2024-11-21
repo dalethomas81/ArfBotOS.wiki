@@ -3,32 +3,50 @@ Electrical installation will depend on which robot you are using. I will include
 
 TODO: add Fritzing
 
-## i2c
-There are 2 i2c buses on the Raspberry Pi. Bus 0 we are using to communicate with the Teensy. Bus 1 is used to communicate with the Adafruit PWM card (this is for driving the hobby servos).  
+## EtherCAT
+To communicate with all devices (I/O and Robot) we are using EtherCAT communication. To facilitate this on the AR4-MkIII, we are using the [EVB-LAN9252-SPI](https://www.microchip.com/en-us/development-tool/EVB-LAN9252-SPI) development board from Microchip. You can purchase this directly from Microchip for $79.00 ea.
 
-Pins 18 and 19 on the Teensy are reserved for i2c. This was an issue because the AR4 uses those pins for encoder feedback. There were some empty pins that we could move the encoder wires to but they did not support interrupts. So there are basically 2 deviations needed from the stock AR4 wiring.  
+This board using SPI to communicate to the Teensy microcontroller. For this, we will need to use SPI pins `10, 11, 12, and 13` on the Teensy and move some of the stock AR4 wiring to other GPIO.   
 
-<img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/raspberry-pi-pinout.JPG" alt="menu" width="600"/>  
-<img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/teensy-pinout.JPG" alt="menu" width="600"/>  
-<img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/adafruit-pwm-pinout.JPG" alt="menu" width="600"/>  
+For digital input and output, we will use I/O cards from Beckhoff that you can purchase used from eBay for a low price. Alternatively, you can disable the I/O in the project.  
+
+For this, we will need the following devices:  
+- 1 x EK1100 EtherCAT Coupler  
+- 1 x EL1809 16ch 24v Digital Input  
+- 1 x EL2809 16ch 24v Digital Output  
 
 ## I/O Mapping
-There are 12 total digital inputs and 12 total digital outputs. I/O 0-7 are mapped to the GPIO of the Raspberry Pi and I/O 8-11 are mapped to the GPIO of the Teensy as follows:  
+There are 16 total digital inputs and 16 total digital outputs. These are mapped to the Beckhoff I/O as follows:  
 
 | input | location |      | output | location |
 | ----- | -------- | ---- | ------ | -------- |
-| 0 | pi gpio 4 | | 0 | pi gpio 12 |
-| 1 | pi gpio 5 | | 1 | pi gpio 16 |
-| 2 | pi gpio 6 | | 2 | pi gpio 18 |
-| 3 | pi gpio 13 | | 3 | pi gpio 20 |
-| 4 | pi gpio 17 | | 4 | pi gpio 21 |
-| 5 | pi gpio 22 | | 5 | pi gpio 23 |
-| 6 | pi gpio 26 | | 6 | pi gpio 24 |
-| 7 | pi gpio 27 | | 7 | pi gpio 25 |
-| 8 | teensy gpio 34 | | 8 | teensy gpio 12 |
-| 9 | teensy gpio 35 | | 9 | teensy gpio 13 |
-| 10 | teensy gpio 40 | | 10 | teensy gpio 32 |
-| 11 | teensy gpio 41 | | 11 | teensy gpio 33 |
+| 0 | EL1809 0 | | 0 | EL2809 0 |
+| 1 | EL1809 1 | | 1 | EL2809 1 |
+| 2 | EL1809 2 | | 2 | EL2809 2 |
+| 3 | EL1809 3 | | 3 | EL2809 3 |
+| 4 | EL1809 4 | | 4 | EL2809 4 |
+| 5 | EL1809 5 | | 5 | EL2809 5 |
+| 6 | EL1809 6 | | 6 | EL2809 6 |
+| 7 | EL1809 7 | | 7 | EL2809 7 |
+| 8 | EL1809 8 | | 8 | EL2809 8 |
+| 9 | EL1809 9 | | 9 | EL2809 9 |
+| 10 | EL1809 10 | | 10 | EL2809 10 |
+| 11 | EL1809 11 | | 11 | EL2809 11 |
+| 12 | EL1809 12 | | 12 | EL2809 12 |
+| 13 | EL1809 13 | | 13 | EL2809 13 |
+| 14 | EL1809 14 | | 14 | EL2809 14 |
+| 15 | EL1809 15 | | 15 | EL2809 15 |
+
+## Camera
+_note: ArfBot vision can run on a dedicated Raspberry Pi. This is recommended for performance reasons. If this option is chosen, this step can be performed on the Raspberry Pi dedicated for vision._  
+
+For the vision system, we will use the Arducam and OpenCV Python libraries. 
+
+For this, we will need the following components:  
+- Arducam for Raspberry Pi HQ Camera 12.3MP IMX477
+- Arducam CSI to HDMI Adapter Board
+- Arducam CS-Mount Lens Kit
+- HDMI cable long enough to reach from the raspberry to the camera
 
 # Software Installation
 
@@ -68,24 +86,9 @@ There are 12 total digital inputs and 12 total digital outputs. I/O 0-7 are mapp
 #### references:
 - https://raspberrystreet.com/learn/how-to-backup-raspberrypi-sdcard
 
-### Configuring i2c
-1. from an SSH session install i2c tools `sudo apt install i2c-tools`
-2. configure the boot config file `sudo nano /boot/firmware/config.txt`
-3. add this line to the config file to enable the second 12c port `dtoverlay=i2c-gpio,bus=2,i2c_gpio_sda=22,i2c_gpio_scl=23`
-4. find the line that says `dtparam=i2c_arm=on` and change it to `dtparam=i2c_arm=on,i2c_arm_baudrate=400000` (faster bus speed means we can transfer motion data faster - which is important)
-5. type `ctrl + x` then `y` then `enter` to save and close the config file in nano.  
-6. to enable i2c type `sudo raspi-config` into command line. navigate to 'Interface Options'->'I2C' and select 'Yes' then 'Ok' then 'Finish'
-7. if you would like to reboot now you can type `sudo reboot now`. otherwise you will need to reboot later for i2c to work.
-
-#### notes: 
-- if you would like to enable the second i2c port temporarily you can enter this in the command line. it will persist until a restart of the os. `dtoverlay i2c-gpio bus=2 i2c_gpio_sda=22 i2c_gpio_scl=23` 
-- run this command to see the available i2c busses `ls /dev` and subsequently scan the busses with this command `sudo i2cdetect -y <bus id>` 
-- to use a different baud rate for i2c, you can add the following line in the config file: `dtparam=i2c_arm=on,i2c_arm_baudrate=400000`
-
-#### references: 
-- https://medium.com/cemac/creating-multiple-i2c-ports-on-a-raspberry-pi-e31ce72a3eb2
-
 ### Configuring Arducam
+_note: ArfBot vision can run on a dedicated Raspberry Pi. This is recommended for performance reasons. If this option is chosen, this step can be performed on the Raspberry Pi dedicated for vision._  
+
 1. from an SSH session open the boot config file `sudo nano /boot/firmware/config.txt`
 2. add these lines to the config file `camera_auto_detect=0` and `dtoverlay=imx477` (under `[ALL]`)
 3. type `ctrl + x` then `y` then `enter` to save and close the config file in nano.
@@ -95,6 +98,8 @@ There are 12 total digital inputs and 12 total digital outputs. I/O 0-7 are mapp
 - https://content.helpme-codesys.com/en/CODESYS%20Control/_rtsl_linux_rbp_examples_camera.html
 
 ### Installing OpenCV
+_note: ArfBot vision can run on a dedicated Raspberry Pi. This is recommended for performance reasons. If this option is chosen, this step can be performed on the Raspberry Pi dedicated for vision._  
+
 1. from an SSH seesion run this command to install OpenCV `sudo apt-get install python3-opencv`
 2. verify installation and version by typing the following commands. `python` `import cv2 as cv` `print(cv.__version__)`
 TODO: is this command needed? `pip install "picamera[array]"`
@@ -106,6 +111,8 @@ TODO: is this command needed? `pip install "picamera[array]"`
 - https://github.com/cozheyuanzhangde/Invariant-TemplateMatching
 
 ### Install Vision Command Service
+_note: ArfBot vision can run on a dedicated Raspberry Pi. This is recommended for performance reasons. If this option is chosen, this step can be performed on the Raspberry Pi dedicated for vision._  
+
 1. run this command to make the service file and edit in nano `sudo nano /etc/systemd/system/PyServer.service`
 2. copy and paste the following into the file:
 ```
@@ -144,6 +151,8 @@ WantedBy=multi-user.target
 - https://stackoverflow.com/questions/37585758/how-to-redirect-output-of-systemd-service-to-a-file
 
 ### Install Vision Web Service
+_note: ArfBot vision can run on a dedicated Raspberry Pi. This is recommended for performance reasons. If this option is chosen, this step can be performed on the Raspberry Pi dedicated for vision._  
+
 1. run the following commands to install flask:
 - `sudo pip install flask --break-system-packages` TODO: install this in a virtual environment instead.
 - `sudo pip install flask-wtf --break-system-packages` TODO: install this in a virtual environment instead.
@@ -242,38 +251,37 @@ There is a bug in flok's version of pydualsense. Until that is fixed, please clo
 #### references:
 - https://bluedot.readthedocs.io/en/latest/pairpipi.html#using-the-command-line
 
-## Installing Codesys
+## Installing CODESYS
 
-### Codesys Development and Runtime
-1. download Codesys dev environment 32-bit 3.5.19.40 from the Codesys store and install. https://us.store.codesys.com/codesys.html
-2. download Codesys Raspberry Pi Runtime 4.11.0 from the Codesys store and install. https://us.store.codesys.com/codesys-control-for-raspberry-pi-sl.html
-3. download the Codesys Softmotion library 4.13.0 from the Codesys store and install. (will need to uninstall 4.15 first - details in lower section) https://us.store.codesys.com/codesys-softmotion-sl-bundle.html
-4. download the OMAC PackML State Machine library 1.0.0.1 from the Codesys store and install. https://us.store.codesys.com/omac-packml-state-machine.html
-5. open Codesys dev environment and from the Tools menu choose Update Raspberry Pi.
-6. from the Raspberry Pi panel enter the username and password of the user you created when you imaged the Raspberry Pi.
-7. enter the ip address of your Raspberry pi.
-8. select install to install the Codesys runtime onto the Raspberry Pi.
-9. when prompted make sure Multicore 32-bit (ARMv7) is selected and click Close to configure the runtime. otherwise select Change.
-10. when prompted to install the gateway click Yes.
+### CODESYS Development and Runtime
+1. download CODESYS dev environment 64-bit 3.5.20.3 from the CODESYS store and install. https://us.store.codesys.com/codesys.html
+2. from the Start menu of Windows open the CODESYS Installer and import the configuration located here `ArfBotOS/Codesys/ArfBot.installation-config` to install all of the required CODESYS software for ArfBot.
+3. open CODESYS dev environment and from the Tools menu choose Update Raspberry Pi.
+4. from the Raspberry Pi panel enter the username and password of the user you created when you imaged the Raspberry Pi.
+5. enter the ip address of your Raspberry pi.
+6. select install to install the CODESYS runtime onto the Raspberry Pi.
+7. when prompted make sure Multicore 32-bit (ARMv7) is selected and click Close to configure the runtime. otherwise select Change.
+8. when prompted to install the gateway click Yes.
 
-### Codesys Libraries
-1. From the Start menu of Windows open the Codesys Installer (optionally you can find this in Tools menu of the Codesys IDE but you will need to close Codesys to uninstall/install anyway)
-2. Find Codesys Softmotion in the Installed applications and uninstall it 4.15.0.0 (this comes prepacked in 3.5.19.40 of Codesys but gives compiler errors for the Adafruit PWM drives)
-3. Browse for version 4.13.0.0 and install it.
+### CODESYS Libraries
+1. open the Library Manager from the Devices tree.
+2. click on Download Missing Libraries in the top of the window and follow the prompts until all libraries are installed.
+3. open Device Respository from the Tools menu.
+4. click on the Install button and choose all of the files located in `Resources/Device Description Files`.
 
-### ArfBotOS Codesys Project On The Raspberry Pi
-1. open ArfBot.project in Codesys from `ArfBotOS\Codesys` (if prompted to update any libraries select 'Do Not Update' for each selection unless you know what you are doing)
+### ArfBotOS CODESYS Project On The Raspberry Pi
+1. open ArfBot.project in CODESYS from `ArfBotOS/Codesys` (if prompted to update any libraries select 'Do Not Update' for each selection unless you know what you are doing)
 2. from the Build menu select Generate Code to compile. (cross your fingers)
 3. from the device tree, double-click on 'Device' and open the 'Communication Settings' tab.
 4. type in the ip address of the Raspberry Pi and hit enter. this will establish a connection to the gateway on the controller. (note that if you are having connectivity issues here you may have a different version of the runtime installed vs the gateway. you can check this by using the 'Update Raspberry Pi' and 'Update Edge Gateway' from the Tools menu)
 4. if the project built successfully and a connection to the gateway is established, open the Online menu and select 'Multiple Download...' to download the code to the controller. keep the default selections and press 'OK'
-5. during download, Codesys will install necessary script files in the `/var/opt/codesys/PlcLogic/Application/Vision` directory (this is why the services we installed earlier would fail). there are 2 files and 1 directory that you will have to manually copy over to get vision working.
-6. from the Codesys development environment, double-click on Device and from the Files tab find the `cal.yaml` and `roi.yaml` files located in the ArfBot repository and copy them to the `PlcLogic/Application/Vision` directory. they can be found in the `ArfBot/OpenCV/CameraCalibration` and `ArfBot/OpenCV/FastTemplateMatching` folders, respectively. these files have initial values and will be dynamically generated later.
+5. during download, CODESYS will install necessary script files in the `/var/opt/codesys/PlcLogic/Application/Vision` directory (this is why the services we installed earlier would fail). there are 2 files and 1 directory that you will have to manually copy over to get vision working. _note: if using a separate dedicated Raspberry Pi for vision, you will copy all vision files to that Raspberry Pi_
+6. from the CODESYS development environment, double-click on Device and from the Files tab find the `cal.yaml` and `roi.yaml` files located in the ArfBot repository and copy them to the `PlcLogic/Application/Vision` directory. they can be found in the `ArfBot/OpenCV/CameraCalibration` and `ArfBot/OpenCV/FastTemplateMatching` folders, respectively. these files have initial values and will be dynamically generated later.
 7. next, copy the `ArfBot/OpenCV/VisionWebServer` directory over to the `/var/opt/codesys/PlcLogic/Application/Vision` directory.
 8. next, create a new directory in `PlcLogic/Application/Vision` called `Templates`.
 
-### Configuring Codesys To Run Commands In Linux
-1. run this command to open the Codesys Control config file and edit in nano `sudo nano /etc/CODESYSControl.cfg`
+### Configuring CODESYS To Run Commands In Linux
+1. run this command to open the CODESYS Control config file and edit in nano `sudo nano /etc/CODESYSControl.cfg`
 4. copy and paste the following into the file:
 ```
 [SysProcess]
@@ -282,25 +290,26 @@ Command=AllowAll
 5. type `ctrl + x` then `y` then `enter` to save and close the config file in nano.
 6. perform the same actions as above for the user file `sudo nano /etc/CODESYSControl_User.cfg` (note this file will already have an entry for `SysProcess`. You will need to over write it with this new entry)
 
-### Codesys licensing
-1. You will need these 4 licenses (total $695.00USD):
+### CODESYS licensing
+1. You will need these 4 licenses (total $917.00USD):
 - [CODESYS Control Standard L](https://us.store.codesys.com/codesys-control-standard-l-bundle.html) $239.00USD (L version gives ability to assign tasks to cores)
 - [CODESYS SoftMotion Axes (8)](https://us.store.codesys.com/codesys-softmotion-axes-8.html) $264.00USD
-- [SoftMotion Axis Groups/CNC Interpolators (1)](https://us.store.codesys.com/softmotion-axis-groups-cnc-1.html) $192.00USD
-- [CODESYS Visualization S](https://us.store.codesys.com/codesys-visualization-m.html) $0.00USD (comes with Control Standard license)
+- [SoftMotion Axis Groups/CNC Interpolators (2)](https://us.store.codesys.com/softmotion-axis-groups-cnc-1.html) $360.00USD
+- [CODESYS Visualization M](https://us.store.codesys.com/codesys-visualization-m.html) $54.00USD (comes with Control Standard license)
 
-2. Codesys licenses are married to hardware and cannot be transferred. Meaning that if your Raspberry Pi dies, you will need to purchase licenses again. Optionally, you can purchase the Codesys key that will allow you to assign the license to the key and move the license around to other controllers. Note that Codesys will charge $41.99USD for shipping the key to you. [Codesys Key](https://us.store.codesys.com/codesys-key.html)
+2. CODESYS licenses are married to hardware and cannot be transferred. Meaning that if your Raspberry Pi dies, you will need to purchase licenses again. Optionally, you can purchase the CODESYS key that will allow you to assign the license to the key and move the license around to other controllers. Note that CODESYS will charge $41.99USD for shipping the key to you. [CODESYS Key](https://us.store.codesys.com/codesys-key.html)
 
 ##### notes: 
-- Codesys uses application specific licenses for very high granularity of features. While this has its advantages, it does make figuring out what license you need for your project difficult.
+- CODESYS uses application specific licenses for very high granularity of features. While this has its advantages, it does make figuring out what license you need for your project difficult.
 
 ##### references: 
 - https://www.codesys.com/the-system/licensing.html
 - https://help.codesys.com/webapp/_rbp_license;product=CODESYS_Control_for_Raspberry_Pi_SL
 - https://forge.codesys.com/forge/talk/Runtime/thread/1090ef8b0e/#8c32
+- https://us.store.codesys.com/codesys-control-standard-l-bundle.html?options=2304000011-B|2305000010-B|2305000016-B
 
 ## Installing Arduino
-The pulsing of the stepper drives and the reading of the encoders is all handled with the Teensy board running Arduino compiled C++ code. This information is passed to and from the Raspberry Pi via i2c where the information is processed in the the Codesys motion control libraries.  
+The pulsing of the stepper drives and the reading of the encoders is all handled with the Teensy board running Arduino compiled C++ code. This information is passed to and from the Raspberry Pi via EtherCAT where the information is processed in the the CODESYS motion control libraries.  
 
 To compile and upload the Arduino code to the Teensy board, you will need to install 2 pieces of software on your development PC. The Arduino IDE found [here](https://www.arduino.cc/en/software) and the Teensyduino add-on using the instructions found [here](https://www.pjrc.com/teensy/td_download.html).  
 

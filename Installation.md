@@ -6,34 +6,36 @@ To communicate with all devices (I/O and Robot) we are using EtherCAT communicat
 
 This board using SPI to communicate to the Teensy microcontroller. For this, we will need to use SPI pins `10, 11, 12, and 13` on the Teensy and move some of the stock AR4 wiring to other GPIO.   
 
-For digital input and output, we will use I/O cards from Beckhoff that you can purchase used from eBay for a low price. Alternatively, you can disable the I/O in the project.  
+For digital input and output, there are two options. The first option is using industrial IO cards from Beckhoff. A EK1100 EtherCAT Coupler, a EL1809 16 Channel 24v Input, and a EL2809 16 Channel 24v Output.  
 
-For this, we will need the following devices:  
-- 1 x EK1100 EtherCAT Coupler  
-- 1 x EL1809 16ch 24v Digital Input  
-- 1 x EL2809 16ch 24v Digital Output  
+The second option is using a Teensy controller and EVB-LAN9252-SPI EtherCAT Slave. For this option, you will need to flash firmaware on bothe the Teensy and the EVB-LAN9252-SPI.  
+
+The PLC is programmed to recognize which IO is enabled in the device tree and automatically map that according to the table below.  
+
+Before downloading the code to the PLC, Right-click on the IO and enable the one which you wish to use and disable the other one. _TODO: this will be automated in the future using Python_.  
+<img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/IoOption.png" alt="menu" width="600"/>
 
 ## I/O Mapping
-There are 16 total digital inputs and 16 total digital outputs. These are mapped to the Beckhoff I/O as follows:  
+There are 16 total digital inputs and 16 total digital outputs. These are mapped to the I/O devices according to which option is chosen (IoOption1 or IoOption2) as follows:  
 
-| input | location |      | output | location |
-| ----- | -------- | ---- | ------ | -------- |
-| 0 | EL1809 0 | | 0 | EL2809 0 |
-| 1 | EL1809 1 | | 1 | EL2809 1 |
-| 2 | EL1809 2 | | 2 | EL2809 2 |
-| 3 | EL1809 3 | | 3 | EL2809 3 |
-| 4 | EL1809 4 | | 4 | EL2809 4 |
-| 5 | EL1809 5 | | 5 | EL2809 5 |
-| 6 | EL1809 6 | | 6 | EL2809 6 |
-| 7 | EL1809 7 | | 7 | EL2809 7 |
-| 8 | EL1809 8 | | 8 | EL2809 8 |
-| 9 | EL1809 9 | | 9 | EL2809 9 |
-| 10 | EL1809 10 | | 10 | EL2809 10 |
-| 11 | EL1809 11 | | 11 | EL2809 11 |
-| 12 | EL1809 12 | | 12 | EL2809 12 |
-| 13 | EL1809 13 | | 13 | EL2809 13 |
-| 14 | EL1809 14 | | 14 | EL2809 14 |
-| 15 | EL1809 15 | | 15 | EL2809 15 |
+| input | IoOption1 | IoOption2 |      | output | IoOption1 | IoOption2 |
+| ----- | -------- | -------- | ---- | ------ | -------- | -------- |
+| 0 | EL1809 0 | Teensy 0 | | 0 | EL2809 0 | Teensy 23 |
+| 1 | EL1809 1 | Teensy 1 | | 1 | EL2809 1 | Teensy 22 |
+| 2 | EL1809 2 | Teensy 2 | | 2 | EL2809 2 | Teensy 21 |
+| 3 | EL1809 3 | Teensy 3 | | 3 | EL2809 3 | Teensy 20 |
+| 4 | EL1809 4 | Teensy 4 | | 4 | EL2809 4 | Teensy 19 |
+| 5 | EL1809 5 | Teensy 5 | | 5 | EL2809 5 | Teensy 18 |
+| 6 | EL1809 6 | Teensy 6 | | 6 | EL2809 6 | Teensy 16 |
+| 7 | EL1809 7 | Teensy 7 | | 7 | EL2809 7 | Teensy 15 |
+| 8 | EL1809 8 | Teensy 8 | | 8 | EL2809 8 | Teensy 14 |
+| 9 | EL1809 9 | Teensy 9 | | 9 | EL2809 9 | Teensy 41 |
+| 10 | EL1809 10 | Teensy 24 | | 10 | EL2809 10 | Teensy 40 |
+| 11 | EL1809 11 | Teensy 25 | | 11 | EL2809 11 | Teensy 39 |
+| 12 | EL1809 12 | Teensy 26 | | 12 | EL2809 12 | Teensy 38 |
+| 13 | EL1809 13 | Teensy 27 | | 13 | EL2809 13 | Teensy 37 |
+| 14 | EL1809 14 | Teensy 28 | | 14 | EL2809 14 | Teensy 36 |
+| 15 | EL1809 15 | Teensy 29 | | 15 | EL2809 15 | Teensy 35 |
 
 ## Camera
 _note: ArfBot vision can run on a dedicated Raspberry Pi. This is recommended for performance reasons. If this option is chosen, this step can be performed on the Raspberry Pi dedicated for vision._  

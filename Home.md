@@ -8,14 +8,14 @@ The architecture of the software implements the idea of *Processors* that handle
 <img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/hmi-main-packml.JPG" alt="menu" width="600"/>
 
 From the **Jogging** HMI screen you can jog the robot in all coordinate systems using the HMI buttons or a Playstation Dualsense controller.  
-<img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/hmi-jog.JPG" alt="menu" width="600"/>
+<img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/hmi-jog.JPG" alt="menu" width="600"/>  
  
-Disclaimer: The cost of the hardware in this project has been kept at a minimum to make it more attainable. However, there is a Codesys licensing cost associated with this project but the runtime will run in demo mode for 2 hours if you do not purchase the license. (You can restart the runtime to restart the 2 hour demo mode). The licensing cost approx $1000.00 USD and this will get you multi-core support on the Raspberry Pi as well as CNC/Robotics motion control.
+Disclaimer: The cost of the hardware in this project has been kept at a minimum to make it more attainable. However, there is a Codesys licensing cost associated with this project but the runtime will run in demo mode for 2 hours if you do not purchase the license. (You can restart the runtime to restart the 2 hour demo mode). The licensing cost approx $1000.00 USD and this will get you multi-core support on the Raspberry Pi as well as CNC/Robotics motion control.  
 
 ## Hello World
-If you already have ArfBotOS running and have it connected to a robot, you will want to create your first program. I have put together a Hello World project that will help you do that. You can find it in the wiki. Otherwise, please follow the installation and configuration instructions below to get started.
+If you already have ArfBotOS running and have it connected to a robot, you will want to create your first program. I have put together a Hello World project that will help you do that. You can find it in the wiki. Otherwise, please follow the installation and configuration instructions below to get started.  
 
 ## The Robot
 In theory, you can use any 6 axis robot that you would like with ArfBotOS. However, you will need to integrate the connections to the servos and limit switches. Additionally, you will need recompile ArfBotOS with the Denavit-Hartenburg (DH) parmeters for the bot of your choice. I chose to use the fantastic open source AR4 robot designed and developed by Chris Annin of [Annin Robotics](https://www.anninrobotics.com/)  
 
-<img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Robots/AR4/Media/MyRobot.png" alt="menu" width="600"/> 
+<img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Robots/AR4/Media/MyRobot.png" alt="menu" width="600"/>  

@@ -27,6 +27,9 @@ Here's a video showing the use of a PlayStation 5 controller to jog the robot:
  
 Disclaimer: The cost of the hardware in this project has been kept at a minimum to make it more attainable. However, there is a Codesys licensing cost associated with this project but the runtime will run in demo mode for 2 hours if you do not purchase the license. (You can restart the runtime to restart the 2 hour demo mode). The licensing cost approx $1000.00 USD and this will get you multi-core support on the Raspberry Pi as well as CNC/Robotics motion control.
 
+## Development Workflow
+If you are contributing to ArfBotOS, see the [Development Workflow](Development-Workflow) page for instructions on setting up your dev machine, the git workflow for CODESYS changes, and how to revert the project if needed.
+
 ## Hello World
 If you already have ArfBotOS running and have it connected to a robot, you will want to create your first program. I have put together a Hello World project that will help you do that. You can find it in the wiki. Otherwise, please follow the installation and configuration instructions below to get started.
 

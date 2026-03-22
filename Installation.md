@@ -266,7 +266,7 @@ There is a bug in flok's version of pydualsense. Until that is fixed, please clo
 
 ### CODESYS Libraries
 1. open the Library Manager from the Devices tree.
-2. click on Download Missing Libraries in the top of the window and follow the prompts until all libraries are installed.
+2. click on Download Missing Libraries in the top of the window and follow the prompts until all libraries are installed. (note: if there is no button for downloading missing libraries, you may first need to doewnload missing desription files for devices in the device tree. do this by right-clicking the devices with question marks and selecting `download missing device description`)
 3. open Device Respository from the Tools menu.
 4. click on the Install button and choose all of the files located in `Resources/Device Description Files`.
 

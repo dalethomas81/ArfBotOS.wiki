@@ -264,6 +264,15 @@ There is a bug in flok's version of pydualsense. Until that is fixed, please clo
 7. when prompted make sure Multicore 32-bit (ARMv7) is selected and click Close to configure the runtime. otherwise select Change.
 8. when prompted to install the gateway click Yes.
 
+### Visualization Style
+The HMI uses a custom dark style (`ArfBot Night`). It is not bundled inside `ArfBot.project` — each development PC needs it installed in the Visualization Style Repository before you open the project. WebVisu users do not need this step; the style is compiled into the download.
+
+1. from the Tools menu choose Visualization Style Repository.
+2. click Install and select `ArfBotOS/Codesys/VisualizationStyles/ArfBot Night/ArfBot Night.visustyle.xml`.
+3. confirm `ArfBot Night, 1.0.0.0 (ArfBotOS)` appears in the list and close the dialog.
+
+If the style is missing, the project still opens and the HMI still loads, but the editor falls back to the default Flat style and named colors (`Success`, `Danger`, `Accent`) will not resolve.
+
 ### CODESYS Libraries
 1. open the Library Manager from the Devices tree.
 2. click on Download Missing Libraries in the top of the window and follow the prompts until all libraries are installed. (note: if there is no button for downloading missing libraries, you may first need to doewnload missing desription files for devices in the device tree. do this by right-clicking the devices with question marks and selecting `download missing device description`)

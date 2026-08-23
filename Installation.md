@@ -50,11 +50,25 @@ For this, we will need the following components:
 
 # Software Installation
 
+Recommended sequence for a **PLC Pi**:
+
+1. Image Raspberry Pi OS (32-bit for CODESYS multicore), boot, and SSH in.
+2. On Windows: install the CODESYS IDE and import `ArfBot.installation-config`.
+3. In CODESYS: **Tools → Update Raspberry Pi** (install the runtime on the Pi).
+4. On the Pi: run the Linux installer (`curl | bash` below).
+5. Reboot if the installer says the camera overlay changed.
+6. Open `ArfBot.project`, Generate Code, **Multiple Download**.
+7. Arduino / Teensy on Windows, and DualSense Bluetooth only if you are not using USB.
+
+The Linux installer does **not** wait for the CODESYS runtime. If you already ran it before step 3, run it again afterward — it only needs to set `SysProcess Command=AllowAll`.
+
+A **dedicated vision Pi** skips CODESYS: image 64-bit Lite, SSH, `curl | bash -s -- --vision-only`, reboot.
+
 ## Raspberry Pi OS Installation and Configuration
 
 #### Needed:
 - development pc running Windows
-- Raspberry Pi 4 with 4gb ram or greater (CODESYS now supports Raspberry Pi 5 but this has not been test with ArfBotOS)
+- Raspberry Pi 4 with 4gb ram or greater (Raspberry Pi 5 is supported by CODESYS; ArfBotOS on Pi 5 is being validated)
 - 16gb micro sd card or larger (smaller makes backups easier)
 - sd card to usb adapter (or other solution for connecting sd card to pc)
 
@@ -78,6 +92,8 @@ For this, we will need the following components:
 3. after the security prompt and entering your password, you should be connected.
 
 ### Backing Up The SD Card
+Optional. Easier to do after the Pi is fully working.
+
 1. plug a new sd card into pi. (make sure card is identical size and brand or make it larger if different brand)
 2. run this command: `sudo dd bs=4M if=/dev/mmcblk0 of=/dev/sda` to copy all contents from the source SD card to the target.
 3. it will take a long time. just wait. will see activity lights on pi.
@@ -85,6 +101,156 @@ For this, we will need the following components:
 
 #### references:
 - https://Raspberrystreet.com/learn/how-to-backup-Raspberrypi-sdcard
+
+## CODESYS on Windows
+
+Do this on the development PC. The IDE install can happen while the Pi is imaging. **Update Raspberry Pi** needs SSH working (the step above).
+
+### CODESYS Development Environment
+1. download CODESYS dev environment 64-bit 3.5.20.3 from the [CODESYS](https://us.store.codesys.com/codesys.html) store and install it.
+2. from the Start menu of Windows open the CODESYS Installer and import the configuration located here `ArfBotOS/Codesys/ArfBot.installation-config` to install all of the required CODESYS software for ArfBot.
+
+### Visualization Style
+The HMI uses a custom dark style (`ArfBot Night`). It is not bundled inside `ArfBot.project` — each development PC needs it installed in the Visualization Style Repository before you open the project. WebVisu users do not need this step; the style is compiled into the download.
+
+1. from the Tools menu choose Visualization Style Repository.
+2. click Install and select `ArfBotOS/Codesys/VisualizationStyles/ArfBot Night/ArfBot Night.visustyle.xml`.
+3. confirm `ArfBot Night, 1.0.0.0 (ArfBotOS)` appears in the list and close the dialog.
+
+If the style is missing, the project still opens and the HMI still loads, but the editor falls back to the default Flat style and named colors (`Success`, `Danger`, `Accent`) will not resolve.
+
+### CODESYS Libraries
+1. open the Library Manager from the Devices tree.
+2. click on Download Missing Libraries in the top of the window and follow the prompts until all libraries are installed. (note: if there is no button for downloading missing libraries, you may first need to download missing description files for devices in the device tree. do this by right-clicking the devices with question marks and selecting `download missing device description`)
+3. open Device Repository from the Tools menu.
+4. click on the Install button and choose all of the files located in `Resources/Device Description Files`.
+
+## Install CODESYS runtime on the Pi
+
+After SSH is working, install the runtime **before** the Linux installer so `SysProcess` can be set in one pass.
+
+1. open the CODESYS dev environment and from the Tools menu choose Update Raspberry Pi.
+2. from the Raspberry Pi panel enter the username and password of the user you created when you imaged the Raspberry Pi.
+3. enter the ip address of your Raspberry Pi.
+4. select Install to install the CODESYS runtime onto the Raspberry Pi.
+5. when prompted make sure Multicore 32-bit (ARMv7) is selected and click Close to configure the runtime. otherwise select Change.
+6. when prompted to install the gateway click Yes.
+
+## Automated Raspberry Pi Install
+
+On the Pi, run the Linux-side installer from GitHub (same pattern as OpenKiln2). It clones ArfBotOS into `~/ArfBotOS` if needed, then installs packages, vision/controller services, and — if the runtime from the previous section is present — `SysProcess Command=AllowAll`.
+
+PLC Pi with vision and DualSense:
+
+```bash
+curl -sSL https://raw.githubusercontent.com/dalethomas81/ArfBotOS/feature/pi-installer/scripts/install-pi.sh | bash
+```
+
+PLC Pi without vision (DualSense + CODESYS `SysProcess` only):
+
+```bash
+curl -sSL https://raw.githubusercontent.com/dalethomas81/ArfBotOS/feature/pi-installer/scripts/install-pi.sh | bash -s -- --plc-only
+```
+
+Dedicated vision Raspberry Pi (camera, OpenCV, PyServer, VisionWeb; skips DualSense and CODESYS):
+
+```bash
+curl -sSL https://raw.githubusercontent.com/dalethomas81/ArfBotOS/feature/pi-installer/scripts/install-pi.sh | bash -s -- --vision-only
+```
+
+The script is safe to re-run. It will not overwrite an existing `cal.yaml` or `roi.yaml`. If the camera overlay in `config.txt` changes, reboot before using the camera. Pass extra flags after `bash -s --` (see `--help`).
+
+This does **not** replace:
+- imaging Raspberry Pi OS
+- the CODESYS Windows IDE, `ArfBot.installation-config`, or **Tools → Update Raspberry Pi**
+- downloading `ArfBot.project` onto the controller
+- CODESYS licensing
+- Arduino / Teensy firmware
+- DualSense Bluetooth pairing (USB works without pairing)
+
+If you ran this installer **before** Update Raspberry Pi, run the same `curl | bash` command once more so it can set `SysProcess Command=AllowAll`. That is the fallback, not the happy path.
+
+The old nano/scp/systemd steps the script replaced are under [Manual Linux install (fallback)](#manual-linux-install-fallback).
+
+## Download ArfBot.project
+
+The Linux installer already copies vision scripts, `cal.yaml`, `roi.yaml`, VisionWebServer, and the DualSense scripts onto the Pi. You still need to download the PLC application.
+
+1. open ArfBot.project in CODESYS from `ArfBotOS/Codesys` (if prompted to update any libraries select 'Do Not Update' for each selection unless you know what you are doing)
+2. from the Build menu select Generate Code to compile. (cross your fingers)
+3. from the device tree, double-click on 'Device' and open the 'Communication Settings' tab.
+4. type in the ip address of the Raspberry Pi and hit enter. this will establish a connection to the gateway on the controller. (note that if you are having connectivity issues here you may have a different version of the runtime installed vs the gateway. you can check this by using the 'Update Raspberry Pi' and 'Update Edge Gateway' from the Tools menu)
+5. if the project built successfully and a connection to the gateway is established, open the Online menu and select 'Multiple Download...' to download the code to the controller. keep the default selections and press 'OK'
+
+CODESYS may also copy extra files into `/var/opt/codesys/PlcLogic/Application/Vision` during download. That is expected. The installer already created `Templates/` and the yaml/web files; do not overwrite a live `cal.yaml` unless you intend to reset calibration.
+
+### Configuring CODESYS To Run Commands In Linux
+
+The Linux installer sets this when `/etc/CODESYSControl.cfg` exists (that is why Update Raspberry Pi should happen first). Manual equivalent is in [Manual Linux install (fallback)](#manual-linux-install-fallback).
+
+```
+[SysProcess]
+Command=AllowAll
+```
+
+## Connecting DualSense Playstation Controller
+
+USB works without pairing. For Bluetooth:
+
+1. run the following command to open Bluetooth control: `bluetoothctl`
+2. at the the `[bluetooth]#` prompt enter these commands:
+	`pairable on`
+	`agent on`
+	`default-agent`
+	`scan on`
+3. put the DualSense controller in paring mode by holding down the `PS` and `Share` buttons at the same time until the light around the trackpad starts flashing.
+4. at the `[Bluetooth]#` prompt wait for a message that looks like this
+	`[NEW] Device 12:23:34:45:56:67 devicename`
+5. copy the mac address (from the above message) and enter this command to pair the controller (hint: it may be handy to type `scan off` to make the messages stop while you copy the mac address)
+	`pair 12:23:34:45:56:67`
+6. you will see a message asking to allow control. type `yes` to finish pairing.
+7. enter the following command to allow the controller to connect automatically:
+	`trust 12:23:34:45:56:67`
+8. enter `exit` to leave bluetooth control.
+
+#### notes:
+- Eventually, I would like to get UI for this one the HMI.
+
+#### references:
+- https://bluedot.readthedocs.io/en/latest/pairpipi.html#using-the-command-line
+
+## CODESYS licensing
+1. You will need these 4 licenses (total $958.00USD). Visualization S and Communication S are included with Control Standard L.
+
+Easiest path: this link adds all four to the cart from the Standard L bundle:
+https://us.store.codesys.com/codesys-control-standard-l-bundle.html?options=2305000010-B|2305000016-B|2302000056-B|2304000012-B
+
+- [CODESYS Control Standard L](https://us.store.codesys.com/codesys-control-standard-l-bundle.html) $239.00USD (L version is required to assign tasks to cores)
+- [CODESYS SoftMotion Axes (8)](https://us.store.codesys.com/codesys-softmotion-axes-8.html) $264.00USD
+- [CODESYS SoftMotion Axis Groups/CNC Interpolators (2)](https://us.store.codesys.com/cds-softmotion-axis-groups-cnc-2.html) $360.00USD
+- [CODESYS Visualization L](https://us.store.codesys.com/codesys-visualization-l.html) $95.00USD
+
+2. CODESYS licenses are married to hardware and cannot be transferred. Meaning that if your Raspberry Pi dies, you will need to purchase licenses again. Optionally, you can purchase the CODESYS key that will allow you to assign the license to the key and move the license around to other controllers (highly recommended!). The key is $49.50USD plus shipping. [CODESYS Key](https://us.store.codesys.com/codesys-key.html)
+
+##### notes: 
+- CODESYS uses application specific licenses for very high granularity of features. While this has its advantages, it does make figuring out what license you need for your project difficult.
+
+##### references: 
+- https://www.codesys.com/the-system/licensing.html
+- https://help.codesys.com/webapp/_rbp_license;product=CODESYS_Control_for_Raspberry_Pi_SL
+- https://forge.codesys.com/forge/talk/Runtime/thread/1090ef8b0e/#8c32
+- https://us.store.codesys.com/codesys-control-standard-l-bundle.html?options=2305000010-B|2305000016-B|2302000056-B|2304000012-B
+
+## Installing Arduino
+The pulsing of the stepper drives and the reading of the encoders is all handled with the Teensy board running Arduino compiled C++ code. This information is passed to and from the Raspberry Pi via EtherCAT where the information is processed in the the CODESYS motion control libraries.  
+
+To compile and upload the Arduino code to the Teensy board, you will need to install 2 pieces of software on your development PC. The Arduino IDE found [here](https://www.arduino.cc/en/software) and the Teensyduino add-on using the instructions found [here](https://www.pjrc.com/teensy/td_download.html).  
+
+You will also need to install the [digitalWriteFast](https://www.arduino.cc/reference/en/libraries/digitalwritefast/) library using the library manager of Arduino.
+
+## Manual Linux install (fallback)
+
+Use this only if you cannot run `scripts/install-pi.sh`. The installer already covers camera overlay, OpenCV, picamera2, Flask in a venv (not `pip --break-system-packages`), systemd units, DualSense, file copy, and `SysProcess` when the runtime is present.
 
 ### Configuring Arducam
 _note: ArfBot vision can run on a dedicated Raspberry Pi 5. This is recommended for performance reasons. If this option is chosen, this step can be performed on the Raspberry Pi 5 dedicated for vision._  
@@ -100,9 +266,10 @@ _note: ArfBot vision can run on a dedicated Raspberry Pi 5. This is recommended 
 ### Installing OpenCV
 _note: ArfBot vision can run on a dedicated Raspberry Pi 5. This is recommended for performance reasons. If this option is chosen, this step can be performed on the Raspberry Pi 5 dedicated for vision._  
 
-1. from an SSH seesion run this command to install OpenCV `sudo apt-get install python3-opencv`
+1. from an SSH session run this command to install OpenCV `sudo apt-get install python3-opencv`
 2. verify installation and version by typing the following commands. `python` `import cv2 as cv` `print(cv.__version__)`
-TODO: is this command needed? `pip install "picamera[array]"`
+
+Prefer `python3-picamera2` from apt over the legacy `picamera` package.
 
 #### references:
 - https://docs.opencv.org/2.4/doc/tutorials/imgproc/histograms/template_matching/template_matching.html
@@ -138,7 +305,9 @@ WantedBy=multi-user.target
 - `/ArfbotOS/OpenCV/FastTemplateMatching/cal.yaml`
 - `/ArfbotOS/OpenCV/FastTemplateMatching/roi.yaml`
 - `/ArfbotOS/OpenCV/CameraCalibration/CalibrateCamera.py`
-(hint: if you are copying from Windows you can use this command `scp -r <local directory> user@host.host:<remote>` from Windows command prompt. You may also need to make the directories if they do not exist with the following command in bash `sudo mkdir -p /var/opt/codesystemp/PlcLogic/Application/Vision/`. You may also need to set the owner of the directories before you are able to copy over to them with this command in bash `sudo chown -R <user> /var/opt/codesys`.)
+
+Create the destination with `sudo mkdir -p /var/opt/codesys/PlcLogic/Application/Vision/` (from Windows you can `scp -r <local directory> user@host.host:<remote>`). Prefer not to `chown` the entire `/var/opt/codesys` tree — that is the CODESYS runtime directory.
+
 5. run the following commands to start the service.
 - `sudo systemctl daemon-reload`
 - `sudo systemctl enable PyServer.service`
@@ -153,11 +322,9 @@ WantedBy=multi-user.target
 ### Install Vision Web Service
 _note: ArfBot vision can run on a dedicated Raspberry Pi. This is recommended for performance reasons. If this option is chosen, this step can be performed on the Raspberry Pi dedicated for vision._  
 
-1. run the following commands to install flask:
-- `sudo pip install flask --break-system-packages` TODO: install this in a virtual environment instead.
-- `sudo pip install flask-wtf --break-system-packages` TODO: install this in a virtual environment instead.
-- `sudo pip install flask-sqlalchemy` (optional)
-- `sudo pip install flask-migrate` (optional)
+Prefer a venv (the installer uses `/opt/arfbot/venv`) instead of `sudo pip ... --break-system-packages`.
+
+1. install flask in a venv, or: `sudo apt-get install python3-flask` plus Flask-WTF
 2. run this command to make the service file and edit in nano `sudo nano /etc/systemd/system/VisionWeb.service`
 3. copy and paste the following into the file:
 ```
@@ -170,33 +337,33 @@ Type=simple
 Restart=always
 Environment=FLASK_APP=vision.py
 WorkingDirectory=/var/opt/codesys/PlcLogic/Application/Vision/VisionWebServer
-ExecStart=/usr/bin/flask run -h arfbot.local -p 5000
+ExecStart=/usr/bin/flask run -h 0.0.0.0 -p 5000
 
 [Install]
 WantedBy=multi-user.target
 ```
 4. type `ctrl + x` then `y` then `enter` to save and close the config file in nano.
-5. copy the `ArfBotOS/OpenCV/VisionWebServer` folder to `/var/opt/codesys/PlcLogic/Application/Vision/VisionWebServer`. (hint: if you are copying from Windows you can use this command `scp -r <local directory> user@host.host:<remote>` from Windows command prompt. You may also need to make the directories if they do not exist with the following command in bash `sudo mkdir -p /var/opt/codesystemp/PlcLogic/Application/Vision/`. You may also need to set the owner of the directories before you are able to copy over to them with this command in bash `sudo chown -R <user> /var/opt/codesys`.)
+5. copy the `ArfBotOS/OpenCV/VisionWebServer` folder to `/var/opt/codesys/PlcLogic/Application/Vision/VisionWebServer`.
 6. run the following commands to start the service.
 - `sudo systemctl daemon-reload`
 - `sudo systemctl enable VisionWeb.service`
 - `sudo systemctl start VisionWeb.service` (optional)
 - `sudo systemctl status VisionWeb.service` (optional - will see failed here if script not installed)
 7. restart using the following command `sudo reboot now`.
-8. test the service is working by navigating to this url from a web browser on your network `arfbot.local:5000`.
+8. test the service is working by navigating to this url from a web browser on your network `http://arfbot.local:5000`.
 
 #### references:
 - https://blog.miguelgrinberg.com/post/the-flask-mega-tutorial-part-i-hello-world
 - https://blog.miguelgrinberg.com/post/running-a-flask-application-as-a-service-with-systemd
 
 ### Install Controller Service
-1. run the following command to clone pydualsense to your Raspberry Pi: `git clone https://github.com/flok/pydualsense` (this will make the next step easier) (note: there is a bug in the original pydualsense. until that is fixed you will need to copy some files from my repository to get the controller working. more on that later.)
+1. run the following command to clone pydualsense to your Raspberry Pi: `git clone https://github.com/flok/pydualsense`
 2. run the following commands to install pydualsense:
-- `sudo cp pydualsense/70-ps5-controller.rules /etc/udev/rules.d` (note the path to the rules file is where you cloned the repo in step 1)
+- `sudo cp pydualsense/70-ps5-controller.rules /etc/udev/rules.d`
 - `sudo udevadm control --reload-rules`
 - `sudo udevadm trigger`
 - `sudo apt install libhidapi-dev`
-- `sudo pip install --upgrade pydualsense --break-system-packages` TODO: install this in a virtual environment instead.
+- install pydualsense in a venv (the installer uses `/opt/arfbot/venv`) rather than `sudo pip --break-system-packages`
 3. run this command to make the service file and edit in nano `sudo nano /etc/systemd/system/DualSenseController.service`
 4. copy and paste the following into the file:
 ```
@@ -215,82 +382,21 @@ ExecStart=/usr/bin/python /var/opt/codesys/PlcLogic/Application/Controller/DualS
 WantedBy=multi-user.target
 ```
 5. type `ctrl + x` then `y` then `enter` to save and close the config file in nano.
-6. run the following commands to start the service. (note if you are following along the installation in chronological order, then we have not installed the python scripts yet and as such the service will fail. we will install them later but we want to enable the service here at least)
+6. copy `Controller/DualSenseServer.py` to `/var/opt/codesys/PlcLogic/Application/Controller/` and enable the service:
 - `sudo systemctl daemon-reload`
 - `sudo systemctl enable DualSenseController.service`
 - `sudo systemctl start DualSenseController.service` (optional)
-- `sudo systemctl status DualSenseController.service` (optional - will see failed here if script not installed)
+- `sudo systemctl status DualSenseController.service` (optional)
 
 #### special instruction:
-There is a bug in flok's version of pydualsense. Until that is fixed, please clone my repo `https://github.com/dalethomas81/pydualsense` and copy the pydualsense folder over to `/var/opt/codesys/PlcLogic/Application/Controller`. _Update: as of today, this fix has been merged into the dev branch of flok's repo. hopefully this will get merged into the next release._
+The installer installs pydualsense from `https://github.com/flok/pydualsense` (the DualSense fix lives on that repo). A local copy under `Controller/` is not required when using the venv.
 
 #### references:
 - https://github.com/flok/pydualsense
 - https://github.com/dalethomas81/pydualsense
 
-### Connecting DualSense Playstation Controller
-1. run the following command to open Bluetooth control: `bluetoothctl`
-2. at the the `[bluetooth]#` prompt enter these commands:
-	`pairable on`
-	`agent on`
-	`default-agent`
-	`scan on`
-3. put the DualSense controller in paring mode by holding down the `PS` and `Share` buttons at the same time until the light around the trackpad starts flashing.
-4. at the `[Bluetooth]#` prompt wait for a message that looks like this
-	`[NEW] Device 12:23:34:45:56:67 devicename`
-5. copy the mac address (from the above message) and enter this command to pair the controller (hint: it may be handy to type `scan off` to make the messages stop while you copy the mac address)
-	`pair 12:23:34:45:56:67`
-6. you will see a message asking to allow control. type `yes` to finish pairing.
-7. enter the following command to allow the controller to connect automatically:
-	`trust 12:23:34:45:56:67`
-8. enter `exit` to leave bluetooth control.
+### SysProcess (manual)
 
-#### notes:
-- The controller will work connected via USB as well in the event that bluetooth is not working.
-- Eventually, I would like to get UI for this one the HMI.
-
-#### references:
-- https://bluedot.readthedocs.io/en/latest/pairpipi.html#using-the-command-line
-
-## Installing CODESYS
-
-### CODESYS Development and Runtime
-1. download CODESYS dev environment 64-bit 3.5.20.3 from the [CODESYS](https://us.store.codesys.com/codesys.html) store and install it.
-2. from the Start menu of Windows open the CODESYS Installer and import the configuration located here `ArfBotOS/Codesys/ArfBot.installation-config` to install all of the required CODESYS software for ArfBot.
-3. open the CODESYS dev environment and from the Tools menu choose Update Raspberry Pi.
-4. from the Raspberry Pi panel enter the username and password of the user you created when you imaged the Raspberry Pi.
-5. enter the ip address of your Raspberry Pi.
-6. select Install to install the CODESYS runtime onto the Raspberry Pi.
-7. when prompted make sure Multicore 32-bit (ARMv7) is selected and click Close to configure the runtime. otherwise select Change.
-8. when prompted to install the gateway click Yes.
-
-### Visualization Style
-The HMI uses a custom dark style (`ArfBot Night`). It is not bundled inside `ArfBot.project` — each development PC needs it installed in the Visualization Style Repository before you open the project. WebVisu users do not need this step; the style is compiled into the download.
-
-1. from the Tools menu choose Visualization Style Repository.
-2. click Install and select `ArfBotOS/Codesys/VisualizationStyles/ArfBot Night/ArfBot Night.visustyle.xml`.
-3. confirm `ArfBot Night, 1.0.0.0 (ArfBotOS)` appears in the list and close the dialog.
-
-If the style is missing, the project still opens and the HMI still loads, but the editor falls back to the default Flat style and named colors (`Success`, `Danger`, `Accent`) will not resolve.
-
-### CODESYS Libraries
-1. open the Library Manager from the Devices tree.
-2. click on Download Missing Libraries in the top of the window and follow the prompts until all libraries are installed. (note: if there is no button for downloading missing libraries, you may first need to doewnload missing desription files for devices in the device tree. do this by right-clicking the devices with question marks and selecting `download missing device description`)
-3. open Device Respository from the Tools menu.
-4. click on the Install button and choose all of the files located in `Resources/Device Description Files`.
-
-### ArfBotOS CODESYS Project On The Raspberry Pi
-1. open ArfBot.project in CODESYS from `ArfBotOS/Codesys` (if prompted to update any libraries select 'Do Not Update' for each selection unless you know what you are doing)
-2. from the Build menu select Generate Code to compile. (cross your fingers)
-3. from the device tree, double-click on 'Device' and open the 'Communication Settings' tab.
-4. type in the ip address of the Raspberry Pi and hit enter. this will establish a connection to the gateway on the controller. (note that if you are having connectivity issues here you may have a different version of the runtime installed vs the gateway. you can check this by using the 'Update Raspberry Pi' and 'Update Edge Gateway' from the Tools menu)
-4. if the project built successfully and a connection to the gateway is established, open the Online menu and select 'Multiple Download...' to download the code to the controller. keep the default selections and press 'OK'
-5. during download, CODESYS will install necessary script files in the `/var/opt/codesys/PlcLogic/Application/Vision` directory (this is why the services we installed earlier would fail). there are 2 files and 1 directory that you will have to manually copy over to get vision working. _note: if using a separate dedicated Raspberry Pi for vision, you will copy all vision files to that Raspberry Pi_
-6. from the CODESYS development environment, double-click on Device and from the Files tab find the `cal.yaml` and `roi.yaml` files located in the ArfBot repository and copy them to the `PlcLogic/Application/Vision` directory. they can be found in the `ArfBot/OpenCV/CameraCalibration` and `ArfBot/OpenCV/FastTemplateMatching` folders, respectively. these files have initial values and will be dynamically generated later.
-7. next, copy the `ArfBot/OpenCV/VisionWebServer` directory over to the `/var/opt/codesys/PlcLogic/Application/Vision` directory.
-8. next, create a new directory in `PlcLogic/Application/Vision` called `Templates`.
-
-### Configuring CODESYS To Run Commands In Linux
 1. run this command to open the CODESYS Control config file and edit in nano `sudo nano /etc/CODESYSControl.cfg`
 2. copy and paste the following into the file:
 ```
@@ -298,33 +404,4 @@ If the style is missing, the project still opens and the HMI still loads, but th
 Command=AllowAll
 ```
 3. type `ctrl + x` then `y` then `enter` to save and close the config file in nano.
-4. perform the same actions as above for the user file `sudo nano /etc/CODESYSControl_User.cfg` (note this file will already have an entry for `SysProcess`. You will need to over write it with this new entry)
-
-### CODESYS licensing
-1. You will need these 4 licenses (total $958.00USD). Visualization S and Communication S are included with Control Standard L.
-
-Easiest path: this link adds all four to the cart from the Standard L bundle:
-https://us.store.codesys.com/codesys-control-standard-l-bundle.html?options=2305000010-B|2305000016-B|2302000056-B|2304000012-B
-
-- [CODESYS Control Standard L](https://us.store.codesys.com/codesys-control-standard-l-bundle.html) $239.00USD (L version is required to assign tasks to cores)
-- [CODESYS SoftMotion Axes (8)](https://us.store.codesys.com/codesys-softmotion-axes-8.html) $264.00USD
-- [CODESYS SoftMotion Axis Groups/CNC Interpolators (2)](https://us.store.codesys.com/cds-softmotion-axis-groups-cnc-2.html) $360.00USD
-- [CODESYS Visualization L](https://us.store.codesys.com/codesys-visualization-l.html) $95.00USD
-
-2. CODESYS licenses are married to hardware and cannot be transferred. Meaning that if your Raspberry Pi dies, you will need to purchase licenses again. Optionally, you can purchase the CODESYS key that will allow you to assign the license to the key and move the license around to other controllers (highly recommended!). The key is $49.50USD plus shipping. [CODESYS Key](https://us.store.codesys.com/codesys-key.html)
-
-##### notes: 
-- CODESYS uses application specific licenses for very high granularity of features. While this has its advantages, it does make figuring out what license you need for your project difficult.
-
-##### references: 
-- https://www.codesys.com/the-system/licensing.html
-- https://help.codesys.com/webapp/_rbp_license;product=CODESYS_Control_for_Raspberry_Pi_SL
-- https://forge.codesys.com/forge/talk/Runtime/thread/1090ef8b0e/#8c32
-- https://us.store.codesys.com/codesys-control-standard-l-bundle.html?options=2305000010-B|2305000016-B|2302000056-B|2304000012-B
-
-## Installing Arduino
-The pulsing of the stepper drives and the reading of the encoders is all handled with the Teensy board running Arduino compiled C++ code. This information is passed to and from the Raspberry Pi via EtherCAT where the information is processed in the the CODESYS motion control libraries.  
-
-To compile and upload the Arduino code to the Teensy board, you will need to install 2 pieces of software on your development PC. The Arduino IDE found [here](https://www.arduino.cc/en/software) and the Teensyduino add-on using the instructions found [here](https://www.pjrc.com/teensy/td_download.html).  
-
-You will also need to install the [digitalWriteFast](https://www.arduino.cc/reference/en/libraries/digitalwritefast/) library using the library manager of Arduino.  
+4. perform the same actions as above for the user file `sudo nano /etc/CODESYSControl_User.cfg` (note this file will already have an entry for `SysProcess`. You will need to overwrite it with this new entry)

@@ -31,13 +31,17 @@ The vision command processor parses the results and stores them in a vision regi
 To get the best performance from the vision system, you will want to install it on a Raspberry Pi 5 with 64-bit architecture. Once this is done, you can change the Ip address of the vision system on the *Programming* HMI.  
 <img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/vision-settings.JPG" alt="menu" width="600"/>  
 
-To install the vision system on a separate Raspberry Pi, you can follow the vision related setup in the installation manual under Software Installation including the following:
-1. Install Raspberry Pi OS 64-bit Lite (Lite is optional as we won't use the desktop)
-2. Enable i2c from `raspi-config`.
-3. Configure Arducam.
-4. Install OpenCV.
-5. Install the Vision Command Service and copy over vision files. (You will need to manually create directories).
-6. Install the Vision Web Utility Service and copy over the server files.
+To install the vision system on a separate Raspberry Pi (no CODESYS on this box):
+
+1. Image Raspberry Pi OS 64-bit Lite and enable SSH (Lite is optional as we won't use the desktop).
+2. SSH in and run:
+
+```bash
+curl -sSL https://raw.githubusercontent.com/dalethomas81/ArfBotOS/feature/pi-installer/scripts/install-pi.sh | bash -s -- --vision-only
+sudo reboot
+```
+
+That script clones ArfBotOS, enables I2C, configures the Arducam IMX477 overlay, installs OpenCV/picamera2, copies the vision files, and enables the Vision Command and Vision Web services. It does not install or wait for a CODESYS runtime. Manual equivalents are in [Installation](Installation#manual-linux-install-fallback) if you need them.
 
 # Calibration
 Create a program that will calibrate the vision. Here the first step will move the robot to the pose 2 position. Then it will move to the camera position (in this case the camera is attached to the robot). Finally, the program will run the calibration command.  

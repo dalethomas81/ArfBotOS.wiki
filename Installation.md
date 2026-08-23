@@ -301,13 +301,17 @@ Command=AllowAll
 4. perform the same actions as above for the user file `sudo nano /etc/CODESYSControl_User.cfg` (note this file will already have an entry for `SysProcess`. You will need to over write it with this new entry)
 
 ### CODESYS licensing
-1. You will need these 4 licenses (total $917.00USD):
-- [CODESYS Control Standard L](https://us.store.codesys.com/codesys-control-standard-l-bundle.html) $239.00USD (L version gives ability to assign tasks to cores)
-- [CODESYS SoftMotion Axes (8)](https://us.store.codesys.com/codesys-softmotion-axes-8.html) $264.00USD
-- [SoftMotion Axis Groups/CNC Interpolators (2)](https://us.store.codesys.com/softmotion-axis-groups-cnc-1.html) $360.00USD
-- [CODESYS Visualization M](https://us.store.codesys.com/codesys-visualization-m.html) $54.00USD (comes with Control Standard license)
+1. You will need these 4 licenses (total $958.00USD). Visualization S and Communication S are included with Control Standard L.
 
-2. CODESYS licenses are married to hardware and cannot be transferred. Meaning that if your Raspberry Pi dies, you will need to purchase licenses again. Optionally, you can purchase the CODESYS key that will allow you to assign the license to the key and move the license around to other controllers (highly recommended!). Note that CODESYS will charge $41.99USD for shipping the key to you. [CODESYS Key](https://us.store.codesys.com/codesys-key.html)
+Easiest path: this link adds all four to the cart from the Standard L bundle:
+https://us.store.codesys.com/codesys-control-standard-l-bundle.html?options=2305000010-B|2305000016-B|2302000056-B|2304000012-B
+
+- [CODESYS Control Standard L](https://us.store.codesys.com/codesys-control-standard-l-bundle.html) $239.00USD (L version is required to assign tasks to cores)
+- [CODESYS SoftMotion Axes (8)](https://us.store.codesys.com/codesys-softmotion-axes-8.html) $264.00USD
+- [CODESYS SoftMotion Axis Groups/CNC Interpolators (2)](https://us.store.codesys.com/cds-softmotion-axis-groups-cnc-2.html) $360.00USD
+- [CODESYS Visualization L](https://us.store.codesys.com/codesys-visualization-l.html) $95.00USD
+
+2. CODESYS licenses are married to hardware and cannot be transferred. Meaning that if your Raspberry Pi dies, you will need to purchase licenses again. Optionally, you can purchase the CODESYS key that will allow you to assign the license to the key and move the license around to other controllers (highly recommended!). The key is $49.50USD plus shipping. [CODESYS Key](https://us.store.codesys.com/codesys-key.html)
 
 ##### notes: 
 - CODESYS uses application specific licenses for very high granularity of features. While this has its advantages, it does make figuring out what license you need for your project difficult.
@@ -316,7 +320,7 @@ Command=AllowAll
 - https://www.codesys.com/the-system/licensing.html
 - https://help.codesys.com/webapp/_rbp_license;product=CODESYS_Control_for_Raspberry_Pi_SL
 - https://forge.codesys.com/forge/talk/Runtime/thread/1090ef8b0e/#8c32
-- https://us.store.codesys.com/codesys-control-standard-l-bundle.html?options=2304000011-B|2305000010-B|2305000016-B
+- https://us.store.codesys.com/codesys-control-standard-l-bundle.html?options=2305000010-B|2305000016-B|2302000056-B|2304000012-B
 
 ## Installing Arduino
 The pulsing of the stepper drives and the reading of the encoders is all handled with the Teensy board running Arduino compiled C++ code. This information is passed to and from the Raspberry Pi via EtherCAT where the information is processed in the the CODESYS motion control libraries.  

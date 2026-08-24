@@ -57,7 +57,7 @@ Recommended sequence for a **PLC Pi**:
 3. In CODESYS: **Tools → Update Raspberry Pi** (install the runtime on the Pi).
 4. On the Pi: run the Linux installer (`curl | bash` below).
 5. Reboot if the installer says the camera overlay changed.
-6. Open `ArfBot.project`, Generate Code, **Multiple Download**.
+6. Open `ArfBot.project`, Generate Code, connect to the Pi, **select this Pi's EtherCAT NIC** (required on every new install), then **Multiple Download**.
 7. Arduino / Teensy on Windows, and DualSense Bluetooth only if you are not using USB.
 
 The Linux installer does **not** wait for the CODESYS runtime. If you already ran it before step 3, run it again afterward — it only needs to set `SysProcess Command=AllowAll`.
@@ -180,7 +180,26 @@ The Linux installer already copies vision scripts, `cal.yaml`, `roi.yaml`, Visio
 2. from the Build menu select Generate Code to compile. (cross your fingers)
 3. from the device tree, double-click on 'Device' and open the 'Communication Settings' tab.
 4. type in the ip address of the Raspberry Pi and hit enter. this will establish a connection to the gateway on the controller. (note that if you are having connectivity issues here you may have a different version of the runtime installed vs the gateway. you can check this by using the 'Update Raspberry Pi' and 'Update Edge Gateway' from the Tools menu)
-5. if the project built successfully and a connection to the gateway is established, open the Online menu and select 'Multiple Download...' to download the code to the controller. keep the default selections and press 'OK'
+5. select this Pi's EtherCAT network adapter (see the next section). this is required on every new installation.
+6. if the project built successfully and a connection to the gateway is established, open the Online menu and select 'Multiple Download...' to download the code to the controller. keep the default selections and press 'OK'
+
+### Select the EtherCAT network adapter
+
+The EtherCAT master in `ArfBot.project` stores the **MAC address of the NIC last used**. That address is unique to each Raspberry Pi, so you must re-select the adapter on every new install (and whenever you image a different Pi). If it still points at the old MAC, EtherCAT Master diagnostics show **Networkadapter could not be opened**. That is not a demo-license problem; the 2-hour CODESYS Control demo includes EtherCAT.
+
+Use the Pi's **wired Ethernet (`eth0`)** for the robot/EasyCAT cable. Use **Wi-Fi (`wlan0`)** for SSH and the CODESYS gateway so EtherCAT has exclusive use of `eth0`. Do not select `wlan0` as the EtherCAT NIC.
+
+1. Cable the EasyCAT **In** port to the Pi's Ethernet jack.
+2. With communication to the Pi established, double-click **EtherCAT_Master_SoftMotion** in the device tree.
+3. On the **General** tab, under EtherCAT NIC Settings, click **Select...**
+4. Choose **eth0** (not wlan0). The MAC in the list must match this Pi (`ip link show eth0` on the Pi if you are unsure).
+5. Click OK. **Select network by MAC** can stay checked.
+6. Generate Code if CODESYS asks, then continue with Multiple Download.
+7. If the adapter still will not open, restart the runtime (`sudo systemctl restart codesyscontrol`) and log in again.
+
+<img src="https://github.com/dalethomas81/ArfBotOS/blob/feature/pi-installer/Resources/images/readme/ethercat-select-network-adapter.jpg" alt="Select EtherCAT network adapter (eth0 vs wlan0)" width="900"/>
+
+If you only have one Ethernet port and you use it for both programming and EtherCAT, the adapter often cannot be opened. Keep programming on Wi-Fi, or add a USB Ethernet adapter dedicated to EtherCAT.
 
 CODESYS may also copy extra files into `/var/opt/codesys/PlcLogic/Application/Vision` during download. That is expected. The installer already created `Templates/` and the yaml/web files; do not overwrite a live `cal.yaml` unless you intend to reset calibration.
 

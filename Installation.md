@@ -66,16 +66,16 @@ A **dedicated vision Pi** skips CODESYS: image 64-bit Lite, SSH, `curl | bash -s
 
 ### Verified combinations
 
-What we have actually run. **Verified** means the Linux installer completed on that OS, and (where a runtime is listed) the application was downloaded and the listed functions worked.
+What we have actually run. **Every verified row is Raspberry Pi OS Lite** (no desktop). **Verified** means the Linux installer completed on that OS, and (where a runtime is listed) the application was downloaded and the listed functions worked.
 
 | Raspberry Pi | Raspberry Pi OS | CODESYS runtime | Installer | Status | Notes |
 | --- | --- | --- | --- | --- | --- |
-| Pi 4 Model B (4 GB) | Trixie **32-bit** Lite (64-bit kernel, `armhf`) | not installed | `full` | Verified | Linux stack only; board was reimaged before a runtime pass |
-| Pi 5 Model B | Trixie **32-bit** Lite (64-bit kernel, `armhf`) | **32-bit** multicore (ARMv7) | `full`, then re-run after the runtime | Verified | `SysProcess Command=AllowAll`; EtherCAT NIC **by name** (`eth0`) |
-| Pi 5 Model B | Trixie **64-bit** Lite (`arm64`) | **64-bit** (Raspberry Pi 64 SL) | `full` | Verified | Update Device to **64 SL** (`0000 0012`); `ADR(Result)` for `CmpIecTask`; compile, download, home, **vision**, and **DualSense** all worked |
-| Pi 4 Model B | Trixie **64-bit** Lite (`arm64`) | **64-bit** (Raspberry Pi 64 SL) | `full` | Verified | compile, download, **home**, and **vision**; DualSense Bluetooth pairing still being checked |
-| Pi 4 or 5 | Trixie 32-bit or 64-bit | as required for a PLC Pi | `--plc-only` | Untested | DualSense + `SysProcess`; no vision |
-| Pi 4 or 5 | Trixie **64-bit** Lite | none | `--vision-only` | Untested | recommended for a dedicated vision Pi |
+| Pi 4 Model B (4 GB) | Trixie **32-bit Lite** (64-bit kernel, `armhf`) | not installed | `full` | Verified | Linux stack only; board was reimaged before a runtime pass |
+| Pi 5 Model B | Trixie **32-bit Lite** (64-bit kernel, `armhf`) | **32-bit** multicore (ARMv7) | `full`, then re-run after the runtime | Verified | `SysProcess Command=AllowAll`; EtherCAT NIC **by name** (`eth0`) |
+| Pi 5 Model B | Trixie **64-bit Lite** (`arm64`) | **64-bit** (Raspberry Pi 64 SL) | `full` | Verified | Update Device to **64 SL** (`0000 0012`); `ADR(Result)` for `CmpIecTask`; compile, download, home, **vision**, and **DualSense** all worked |
+| Pi 4 Model B | Trixie **64-bit Lite** (`arm64`) | **64-bit** (Raspberry Pi 64 SL) | `full` | Verified | compile, download, **home**, and **vision**; Lite often rfkill-blocks Bluetooth until `rfkill unblock bluetooth` |
+| Pi 4 or 5 | Trixie 32-bit or 64-bit **Lite** | as required for a PLC Pi | `--plc-only` | Untested | DualSense + `SysProcess`; no vision |
+| Pi 4 or 5 | Trixie **64-bit Lite** | none | `--vision-only` | Untested | recommended for a dedicated vision Pi |
 
 CODESYS Control demo mode (2 hour) is enough for the EtherCAT master to start; a missing license is not the cause of **Networkadapter could not be opened**.
 
@@ -91,7 +91,7 @@ CODESYS Control demo mode (2 hour) is enough for the EtherCAT master to start; a
 1. install/open Raspberry Pi imager. https://www.Raspberrypi.com/software/
 2. insert sd card into dev pc
 3. choose Raspberry Pi device from dropdown
-4. choose operating system from dropdown (must be Raspberry Pi os 32-bit to make use of codesys multi-core) Note: choosing the headless option is recommended for performance reasons.
+4. choose operating system from dropdown. For a **32-bit** PLC Pi, use Raspberry Pi OS 32-bit so CODESYS multicore (MC SL) can run. For a **64-bit** PLC Pi, use Raspberry Pi OS 64-bit and the **Raspberry Pi 64 SL** runtime (multicore is license-gated on that device, not a separate MC description). **Lite** (headless) is recommended and is what every verified combination used. Desktop has not been tested.
 5. choose storage (sd card you inserted earlier)
 6. press `ctrl + shift + x` to open advanced settings (depending on the version of Raspberry Pi imager you may get to this by choosing next and 'edit settings' from the prompt)
 7. on the GENERAL tab set the hostname to 'ArfBot' (recommended but not required).

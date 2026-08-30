@@ -238,13 +238,12 @@ Command=AllowAll
 
 ## Connecting DualSense Playstation Controller
 
-USB works without pairing. For Bluetooth, the adapter is often powered off on Raspberry Pi OS Lite (`scan on` then fails with `org.bluez.Error.NotReady`). Power it on first.
-
-Optional, if `DualSenseController` is already enabled: `sudo systemctl stop DualSenseController` while you pair, then `sudo systemctl start DualSenseController` after.
+USB works without pairing. For Bluetooth on Raspberry Pi OS Lite the adapter is often **rfkill-blocked** (`bluetoothctl show` reports `PowerState: off-blocked`). `power on` then fails with `org.bluez.Error.Failed`. Lite may not even ship the `rfkill` command; the installer installs it and unblocks Bluetooth.
 
 1. Unblock and power the adapter:
 
 ```bash
+sudo apt-get install -y rfkill
 sudo rfkill unblock bluetooth
 bluetoothctl
 ```
@@ -256,7 +255,7 @@ bluetoothctl
 	`default-agent`
 	`scan on`
 
-	If `scan on` still says `NotReady`, run `show` and confirm `Powered: yes`. Then `sudo systemctl restart bluetooth` and try again.
+	If `power on` says `Failed`, run `show`. `off-blocked` means rfkill is still on. If `Busy` / `off-enabling`, wait a second and `power on` again. If `scan on` says `NotReady`, confirm `Powered: yes`, then `sudo systemctl restart bluetooth`.
 3. put the DualSense controller in paring mode by holding down the `PS` and `Share` buttons at the same time until the light around the trackpad starts flashing.
 4. at the `[Bluetooth]#` prompt wait for a message that looks like this
 	`[NEW] Device 12:23:34:45:56:67 devicename`

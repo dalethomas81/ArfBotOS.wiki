@@ -8,7 +8,7 @@ This board using SPI to communicate to the Teensy microcontroller. For this, we 
 
 For digital input and output, there are two options. The first option is using industrial IO cards from Beckhoff. A EK1100 EtherCAT Coupler, a EL1809 16 Channel 24v Input, and a EL2809 16 Channel 24v Output.  
 
-The second option is using a Teensy controller and EVB-LAN9252-SPI EtherCAT Slave. For this option, you will need to flash firmaware on bothe the Teensy and the EVB-LAN9252-SPI.  
+The second option is using a Teensy controller and EVB-LAN9252-SPI EtherCAT Slave. For this option, you will need to flash firmware on both the Teensy and the EVB-LAN9252-SPI.  
 
 The PLC is programmed to recognize which IO is enabled in the device tree and automatically map that according to the table below.  
 
@@ -64,11 +64,25 @@ The Linux installer does **not** wait for the CODESYS runtime. If you already ra
 
 A **dedicated vision Pi** skips CODESYS: image 64-bit Lite, SSH, `curl | bash -s -- --vision-only`, reboot.
 
+### Verified combinations
+
+What we have actually run. **Verified** means the Linux installer completed and the listed runtime (if any) accepted a re-run for `SysProcess`. It does not mean the full robot (EtherCAT motion, camera locate, DualSense) was commissioned.
+
+| Raspberry Pi | Raspberry Pi OS | CODESYS runtime | Installer | Status | Notes |
+| --- | --- | --- | --- | --- | --- |
+| Pi 4 Model B (4 GB) | Trixie **32-bit** Lite (64-bit kernel, `armhf`) | not installed | `full` | Verified | Linux stack only; board was reimaged before a runtime pass |
+| Pi 5 Model B | Trixie **32-bit** Lite (64-bit kernel, `armhf`) | **32-bit** multicore (ARMv7) | `full`, then re-run after the runtime | Verified | `SysProcess Command=AllowAll`; EtherCAT NIC **by name** (`eth0`) |
+| Pi 5 Model B | Trixie **64-bit** Lite (`arm64`) | **64-bit** (Raspberry Pi 64 SL) | `full` | Verified | Update Device to **64 SL** (`0000 0012`); `ADR(Result)` for `CmpIecTask`; compile, download, and home succeeded |
+| Pi 4 or 5 | Trixie 32-bit or 64-bit | as required for a PLC Pi | `--plc-only` | Untested | DualSense + `SysProcess`; no vision |
+| Pi 4 or 5 | Trixie **64-bit** Lite | none | `--vision-only` | Untested | recommended for a dedicated vision Pi |
+
+CODESYS Control demo mode (2 hour) is enough for the EtherCAT master to start; a missing license is not the cause of **Networkadapter could not be opened**.
+
 ## Raspberry Pi OS Installation and Configuration
 
 #### Needed:
 - development pc running Windows
-- Raspberry Pi 4 with 4gb ram or greater (Raspberry Pi 5 is supported by CODESYS; ArfBotOS on Pi 5 is being validated)
+- Raspberry Pi 4 (4 GB or greater) or Raspberry Pi 5 — see [Verified combinations](#verified-combinations)
 - 16gb micro sd card or larger (smaller makes backups easier)
 - sd card to usb adapter (or other solution for connecting sd card to pc)
 

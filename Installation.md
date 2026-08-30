@@ -161,13 +161,13 @@ PLC Pi with vision and DualSense:
 curl -sSL https://raw.githubusercontent.com/dalethomas81/ArfBotOS/feature/pi-installer/scripts/install-pi.sh | bash
 ```
 
-PLC Pi without vision (DualSense + CODESYS `SysProcess` only):
+PLC Pi without vision (DualSense, Bluetooth pairing web UI, and CODESYS `SysProcess`):
 
 ```bash
 curl -sSL https://raw.githubusercontent.com/dalethomas81/ArfBotOS/feature/pi-installer/scripts/install-pi.sh | bash -s -- --plc-only
 ```
 
-Dedicated vision Raspberry Pi (camera, OpenCV, PyServer, VisionWeb; skips DualSense and CODESYS):
+Dedicated vision Raspberry Pi (camera, OpenCV, PyServer, vision web UI; skips DualSense, Bluetooth pairing, and CODESYS):
 
 ```bash
 curl -sSL https://raw.githubusercontent.com/dalethomas81/ArfBotOS/feature/pi-installer/scripts/install-pi.sh | bash -s -- --vision-only
@@ -181,7 +181,7 @@ This does **not** replace:
 - downloading `ArfBot.project` onto the controller
 - CODESYS licensing
 - Arduino / Teensy firmware
-- DualSense Bluetooth pairing (USB works without pairing)
+- putting a DualSense into pairing mode (the installer deploys a Bluetooth web UI; USB already works without pairing)
 
 If you ran this installer **before** Update Raspberry Pi, run the same `curl | bash` command once more so it can set `SysProcess Command=AllowAll`. That is the fallback, not the happy path.
 
@@ -189,7 +189,7 @@ The old nano/scp/systemd steps the script replaced are under [Manual Linux insta
 
 ## Download ArfBot.project
 
-The Linux installer already copies vision scripts, `cal.yaml`, `roi.yaml`, VisionWebServer, and the DualSense scripts onto the Pi. You still need to download the PLC application.
+The Linux installer already copies vision scripts, `cal.yaml`, `roi.yaml`, the combined web app (`Application/Web`), and the DualSense scripts onto the Pi. You still need to download the PLC application.
 
 1. open ArfBot.project in CODESYS from `ArfBotOS/Codesys` (if prompted to update any libraries select 'Do Not Update' for each selection unless you know what you are doing)
 2. from the Build menu select Generate Code to compile. (cross your fingers)
@@ -238,7 +238,15 @@ Command=AllowAll
 
 ## Connecting DualSense Playstation Controller
 
-USB works without pairing. For Bluetooth on Raspberry Pi OS Lite the adapter is often **rfkill-blocked** (`bluetoothctl show` reports `PowerState: off-blocked`). `power on` then fails with `org.bluez.Error.Failed`. Lite may not even ship the `rfkill` command; the installer installs it and unblocks Bluetooth.
+USB works without pairing. For Bluetooth, open the pairing page on the same Flask app as vision (ArfBot Night theme):
+
+```text
+http://<pi-ip>:5000/bluetooth
+```
+
+Put the DualSense in pairing mode (hold **Create + PS** until the light bar blinks), click **Power On Bluetooth** if the adapter badge is off, then **Scan for Controllers** and **Connect Controller**. On Raspberry Pi OS Lite the adapter is often **rfkill-blocked**; the web UI (and the installer) run `rfkill unblock bluetooth` before `power on`.
+
+The `bluetoothctl` steps below remain as a fallback.
 
 1. Unblock and power the adapter:
 
@@ -267,7 +275,8 @@ bluetoothctl
 8. enter `exit` to leave bluetooth control.
 
 #### notes:
-- Eventually, I would like to get UI for this one the HMI.
+- Browser UI is `http://<pi-ip>:5000/bluetooth`. A dedicated HMI page can call the same `/bluetooth/api/...` endpoints later.
+- After a successful pair the DualSense light often goes solid, then the pad sleeps. That is normal. Press **PS only** (not Create+PS) to reconnect to the trusted Pi. Create+PS is pairing mode for a new host.
 
 #### references:
 - https://bluedot.readthedocs.io/en/latest/pairpipi.html#using-the-command-line
@@ -377,33 +386,36 @@ _note: ArfBot vision can run on a dedicated Raspberry Pi. This is recommended fo
 
 Prefer a venv (the installer uses `/opt/arfbot/venv`) instead of `sudo pip ... --break-system-packages`.
 
-1. install flask in a venv, or: `sudo apt-get install python3-flask` plus Flask-WTF
+1. install flask in a venv (`/opt/arfbot/venv`), or: `sudo apt-get install python3-flask`
 2. run this command to make the service file and edit in nano `sudo nano /etc/systemd/system/VisionWeb.service`
 3. copy and paste the following into the file:
 ```
 [Unit]
-Description=Hosts a web server for the vision application
-After=multi-user.target
+Description=ArfBotOS web server (vision + bluetooth)
+After=network-online.target bluetooth.service multi-user.target
+Wants=network-online.target
 
 [Service]
 Type=simple
 Restart=always
-Environment=FLASK_APP=vision.py
-WorkingDirectory=/var/opt/codesys/PlcLogic/Application/Vision/VisionWebServer
-ExecStart=/usr/bin/flask run -h 0.0.0.0 -p 5000
+Environment=FLASK_APP=wsgi.py
+Environment=ARFBOT_ENABLE_VISION=1
+Environment=ARFBOT_ENABLE_BLUETOOTH=1
+WorkingDirectory=/var/opt/codesys/PlcLogic/Application/Web
+ExecStart=/opt/arfbot/venv/bin/flask run -h 0.0.0.0 -p 5000 --with-threads
 
 [Install]
 WantedBy=multi-user.target
 ```
 4. type `ctrl + x` then `y` then `enter` to save and close the config file in nano.
-5. copy the `ArfBotOS/OpenCV/VisionWebServer` folder to `/var/opt/codesys/PlcLogic/Application/Vision/VisionWebServer`.
+5. copy the `ArfBotOS/Web` folder to `/var/opt/codesys/PlcLogic/Application/Web`.
 6. run the following commands to start the service.
 - `sudo systemctl daemon-reload`
 - `sudo systemctl enable VisionWeb.service`
 - `sudo systemctl start VisionWeb.service` (optional)
 - `sudo systemctl status VisionWeb.service` (optional - will see failed here if script not installed)
 7. restart using the following command `sudo reboot now`.
-8. test the service is working by navigating to this url from a web browser on your network `http://arfbot.local:5000`.
+8. test the service is working by navigating to `http://arfbot.local:5000/vision` (templates), `http://arfbot.local:5000/vision/files` (saved templates), and `http://arfbot.local:5000/bluetooth` (controller pairing). The HMI uses `http://arfbot.local:5000/vision/output_sized`.
 
 #### references:
 - https://blog.miguelgrinberg.com/post/the-flask-mega-tutorial-part-i-hello-world

@@ -37,11 +37,11 @@ To install the vision system on a separate Raspberry Pi (no CODESYS on this box)
 2. SSH in and run:
 
 ```bash
-curl -sSL https://raw.githubusercontent.com/dalethomas81/ArfBotOS/feature/pi-installer/scripts/install-pi.sh | bash -s -- --vision-only
+curl -sSL https://raw.githubusercontent.com/dalethomas81/ArfBotOS/main/scripts/install-pi.sh | bash -s -- --vision-only
 sudo reboot
 ```
 
-That script clones ArfBotOS, enables I2C, configures the Arducam IMX477 overlay, installs OpenCV/picamera2, copies the vision files, and enables the Vision Command and Vision Web services. It does not install or wait for a CODESYS runtime. Manual equivalents are in [Installation](Installation#manual-linux-install-fallback) if you need them.
+That script clones ArfBotOS, enables I2C, configures the Arducam IMX477 overlay, installs OpenCV/picamera2, copies the vision files, and enables the Vision Command and Vision Web services. It does not install or wait for a CODESYS runtime.
 
 # Calibration
 Create a program that will calibrate the vision. Here the first step will move the robot to the pose 2 position. Then it will move to the camera position (in this case the camera is attached to the robot). Finally, the program will run the calibration command.  

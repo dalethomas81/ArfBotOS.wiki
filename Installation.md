@@ -73,7 +73,7 @@ What we have actually run. **Every verified row is Raspberry Pi OS Lite** (no de
 | Pi 4 Model B (4 GB) | Trixie **32-bit Lite** (64-bit kernel, `armhf`) | not installed | `full` | Verified | Linux stack only; board was reimaged before a runtime pass |
 | Pi 5 Model B | Trixie **32-bit Lite** (64-bit kernel, `armhf`) | **32-bit** multicore (ARMv7) | `full`, then re-run after the runtime | Verified | `SysProcess Command=AllowAll`; EtherCAT NIC **by name** (`eth0`) |
 | Pi 5 Model B | Trixie **64-bit Lite** (`arm64`) | **64-bit** (Raspberry Pi 64 SL) | `full` | Verified | Update Device to **64 SL** (`0000 0012`); `ADR(Result)` for `CmpIecTask`; compile, download, home, **vision**, and **DualSense** all worked |
-| Pi 4 Model B | Trixie **64-bit Lite** (`arm64`) | **64-bit** (Raspberry Pi 64 SL) | `full` | Verified | compile, download, **home**, and **vision**; Lite often rfkill-blocks Bluetooth until `rfkill unblock bluetooth` |
+| Pi 4 Model B | Trixie **64-bit Lite** (`arm64`) | **64-bit** (Raspberry Pi 64 SL) | `full` | Verified | compile, download, **home**, **vision**, and **DualSense** (Bluetooth: `rfkill unblock bluetooth` then `power on` before `scan on`) |
 | Pi 4 or 5 | Trixie 32-bit or 64-bit **Lite** | as required for a PLC Pi | `--plc-only` | Untested | DualSense + `SysProcess`; no vision |
 | Pi 4 or 5 | Trixie **64-bit Lite** | none | `--vision-only` | Untested | recommended for a dedicated vision Pi |
 

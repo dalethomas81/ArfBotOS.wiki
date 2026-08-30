@@ -66,13 +66,14 @@ A **dedicated vision Pi** skips CODESYS: image 64-bit Lite, SSH, `curl | bash -s
 
 ### Verified combinations
 
-What we have actually run. **Verified** means the Linux installer completed and the listed runtime (if any) accepted a re-run for `SysProcess`. It does not mean the full robot (EtherCAT motion, camera locate, DualSense) was commissioned.
+What we have actually run. **Verified** means the Linux installer completed on that OS, and (where a runtime is listed) the application was downloaded and the listed functions worked.
 
 | Raspberry Pi | Raspberry Pi OS | CODESYS runtime | Installer | Status | Notes |
 | --- | --- | --- | --- | --- | --- |
 | Pi 4 Model B (4 GB) | Trixie **32-bit** Lite (64-bit kernel, `armhf`) | not installed | `full` | Verified | Linux stack only; board was reimaged before a runtime pass |
 | Pi 5 Model B | Trixie **32-bit** Lite (64-bit kernel, `armhf`) | **32-bit** multicore (ARMv7) | `full`, then re-run after the runtime | Verified | `SysProcess Command=AllowAll`; EtherCAT NIC **by name** (`eth0`) |
-| Pi 5 Model B | Trixie **64-bit** Lite (`arm64`) | **64-bit** (Raspberry Pi 64 SL) | `full` | Verified | Update Device to **64 SL** (`0000 0012`); `ADR(Result)` for `CmpIecTask`; compile, download, and home succeeded |
+| Pi 5 Model B | Trixie **64-bit** Lite (`arm64`) | **64-bit** (Raspberry Pi 64 SL) | `full` | Verified | Update Device to **64 SL** (`0000 0012`); `ADR(Result)` for `CmpIecTask`; compile, download, home, **vision**, and **DualSense** all worked |
+| Pi 4 Model B | Trixie **64-bit** Lite (`arm64`) | **64-bit** (Raspberry Pi 64 SL) | `full` | Untested | next combination |
 | Pi 4 or 5 | Trixie 32-bit or 64-bit | as required for a PLC Pi | `--plc-only` | Untested | DualSense + `SysProcess`; no vision |
 | Pi 4 or 5 | Trixie **64-bit** Lite | none | `--vision-only` | Untested | recommended for a dedicated vision Pi |
 

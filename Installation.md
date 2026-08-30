@@ -73,7 +73,7 @@ What we have actually run. **Verified** means the Linux installer completed on t
 | Pi 4 Model B (4 GB) | Trixie **32-bit** Lite (64-bit kernel, `armhf`) | not installed | `full` | Verified | Linux stack only; board was reimaged before a runtime pass |
 | Pi 5 Model B | Trixie **32-bit** Lite (64-bit kernel, `armhf`) | **32-bit** multicore (ARMv7) | `full`, then re-run after the runtime | Verified | `SysProcess Command=AllowAll`; EtherCAT NIC **by name** (`eth0`) |
 | Pi 5 Model B | Trixie **64-bit** Lite (`arm64`) | **64-bit** (Raspberry Pi 64 SL) | `full` | Verified | Update Device to **64 SL** (`0000 0012`); `ADR(Result)` for `CmpIecTask`; compile, download, home, **vision**, and **DualSense** all worked |
-| Pi 4 Model B | Trixie **64-bit** Lite (`arm64`) | **64-bit** (Raspberry Pi 64 SL) | `full` | Untested | next combination |
+| Pi 4 Model B | Trixie **64-bit** Lite (`arm64`) | **64-bit** (Raspberry Pi 64 SL) | `full` | Verified | compile, download, **home**, and **vision**; DualSense Bluetooth pairing still being checked |
 | Pi 4 or 5 | Trixie 32-bit or 64-bit | as required for a PLC Pi | `--plc-only` | Untested | DualSense + `SysProcess`; no vision |
 | Pi 4 or 5 | Trixie **64-bit** Lite | none | `--vision-only` | Untested | recommended for a dedicated vision Pi |
 
@@ -238,14 +238,25 @@ Command=AllowAll
 
 ## Connecting DualSense Playstation Controller
 
-USB works without pairing. For Bluetooth:
+USB works without pairing. For Bluetooth, the adapter is often powered off on Raspberry Pi OS Lite (`scan on` then fails with `org.bluez.Error.NotReady`). Power it on first.
 
-1. run the following command to open Bluetooth control: `bluetoothctl`
-2. at the the `[bluetooth]#` prompt enter these commands:
+Optional, if `DualSenseController` is already enabled: `sudo systemctl stop DualSenseController` while you pair, then `sudo systemctl start DualSenseController` after.
+
+1. Unblock and power the adapter:
+
+```bash
+sudo rfkill unblock bluetooth
+bluetoothctl
+```
+
+2. at the `[bluetooth]#` prompt enter these commands:
+	`power on`
 	`pairable on`
 	`agent on`
 	`default-agent`
 	`scan on`
+
+	If `scan on` still says `NotReady`, run `show` and confirm `Powered: yes`. Then `sudo systemctl restart bluetooth` and try again.
 3. put the DualSense controller in paring mode by holding down the `PS` and `Share` buttons at the same time until the light around the trackpad starts flashing.
 4. at the `[Bluetooth]#` prompt wait for a message that looks like this
 	`[NEW] Device 12:23:34:45:56:67 devicename`

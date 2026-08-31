@@ -138,35 +138,7 @@ Once SSH is working and CODESYS is installed on Windows:
 2. from the Build menu select Generate Code to compile. (cross your fingers)
 3. from the device tree, double-click on 'Device' and open the 'Communication Settings' tab.
 4. type in the ip address of the Raspberry Pi and hit enter. this will establish a connection to the gateway on the controller. (note that if you are having connectivity issues here you may have a different version of the runtime installed vs the gateway. you can check this by using the 'Update Raspberry Pi' and 'Update Edge Gateway' from the Tools menu)
-5. confirm the EtherCAT NIC (see the next section). the project default is select **eth0 by name**, which persists across Pis.
-6. if the project built successfully and a connection to the gateway is established, open the Online menu and select 'Multiple Download...' to download the code to the controller. keep the default selections and press 'OK'
-
-### Select the EtherCAT network adapter
-
-Use the Pi's **wired Ethernet (`eth0`)** for the robot/EasyCAT cable. Use **Wi-Fi (`wlan0`)** for SSH and the CODESYS gateway so EtherCAT has exclusive use of `eth0`. Do not select `wlan0` as the EtherCAT NIC.
-
-The default in `ArfBot.project` is **Select network by name** with Network name `eth0`. That name is the same on every Raspberry Pi, so you normally do **not** need to change it for a new install.
-
-If EtherCAT Master diagnostics show **Networkadapter could not be opened**, select the adapter by MAC instead (that address is unique to each Pi, so this is per-board). That error is not a demo-license problem; the 2-hour CODESYS Control demo includes EtherCAT.
-
-**Default (by name):**
-
-1. Cable the EasyCAT **In** port to the Pi's Ethernet jack.
-2. Double-click **EtherCAT_Master_SoftMotion** in the device tree.
-3. On the **General** tab, under EtherCAT NIC Settings, select **Select network by name**.
-4. Set Network name to **eth0** (uncheck Compare exact name unless you know you need it).
-5. Generate Code if CODESYS asks, then continue with Multiple Download.
-
-**If by name does not open the adapter:**
-
-1. With communication to the Pi established, on the same General tab click **Select...**
-2. Choose **eth0** (not wlan0). The MAC in the list must match this Pi (`ip link show eth0` on the Pi if you are unsure).
-3. Click OK and leave **Select network by MAC** checked.
-4. Download again. If it still will not open, restart the runtime (`sudo systemctl restart codesyscontrol`) and log in again.
-
-<img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/ethercat-select-network-adapter.jpg" alt="EtherCAT NIC Settings: Select network by name (eth0) or Select... by MAC" width="900"/>
-
-If you only have one Ethernet port and you use it for both programming and EtherCAT, the adapter often cannot be opened. Keep programming on Wi-Fi, or add a USB Ethernet adapter dedicated to EtherCAT.
+5. if the project built successfully and a connection to the gateway is established, open the Online menu and select 'Multiple Download...' to download the code to the controller. keep the default selections and press 'OK'
 
 ## 4. Run the install script
 
@@ -200,7 +172,8 @@ USB works without pairing. For Bluetooth, open:
 http://<pi-ip>:5000/bluetooth
 ```
 
-Put the DualSense in pairing mode (hold **Create + PS** until the light bar blinks), then **Scan** and **Pair device**. If the light goes solid and the pad sleeps, that is normal — press **PS** only to reconnect. Create + PS is only for pairing to a new host.
+Put the DualSense in pairing mode (hold **Create + PS** until the light bar blinks), then **Scan** and **Pair device**. If the light goes solid and the pad sleeps, that is normal — press **PS** only to reconnect. Create + PS is only for pairing to a new host.  
+<img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/bluetooth-pairing.png" alt="menu" width="600"/>
 
 ## CODESYS licensing
 1. You will need these 4 licenses (total $958.00USD). Visualization S and Communication S are included with Control Standard L.

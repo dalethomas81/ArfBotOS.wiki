@@ -116,6 +116,18 @@ The HMI uses a custom dark style (`ArfBot Night`). It is not bundled inside `Arf
 
 If the style is missing, the project still opens and the HMI still loads, but the editor falls back to the default Flat style and named colors (`Success`, `Danger`, `Accent`) will not resolve.
 
+### HTML5 Control (Robot Animator)
+The Main HMI Process View uses a custom HTML5 control (`RobotAnimator`). Like the style, it is not bundled inside `ArfBot.project` — each development PC needs it installed in the Visualization Element Repository **before** you generate code. Without it, **Build → Generate Code** fails (typically `C0409` on a visualization `instvar_*`). Close any open CODESYS project first; the repository dialog is only available with no project open.
+
+1. from the Tools menu choose Visualization Element Repository.
+2. select the HTML5 Controls option.
+3. click Install and select `ArfBotOS/Codesys/Html5Controls/RobotAnimator/RobotAnimator.html5control.xml`.
+4. confirm `RobotAnimator` (company `ArfBotOS`) appears under Installed Elements and close the dialog.
+
+The project already has **Support client animations and overlay of native elements** enabled on Visualization Manager. HTML5 controls only render in **WebVisu** (browser), not in the CODESYS editor canvas.
+
+On the first download to the Pi, Messages → Visualization may warn that the element is unsigned. Click the `...` on that warning and **trust** the element, then download again. After that, `http://<pi>:8080/elementwrapper1.js` should load. Updating the control later is the same Install (overwrite) plus application download — you do not need to delete it from Main.
+
 ### CODESYS Libraries
 1. open the Library Manager from the Devices tree.
 2. click on Download Missing Libraries in the top of the window and follow the prompts until all libraries are installed. (note: if there is no button for downloading missing libraries, you may first need to download missing description files for devices in the device tree. do this by right-clicking the devices with question marks and selecting `download missing device description`)
@@ -134,7 +146,7 @@ Once SSH is working and CODESYS is installed on Windows:
 
 ## 3. Download the CODESYS application
 
-1. open ArfBot.project in CODESYS from `ArfBotOS/Codesys` (if prompted to update any libraries select 'Do Not Update' for each selection unless you know what you are doing)
+1. open ArfBot.project in CODESYS from `ArfBotOS/Codesys` (if prompted to update any libraries select 'Do Not Update' for each selection unless you know what you are doing). The Visualization Style and HTML5 Control steps above must already be done or Generate Code will fail.
 2. from the Build menu select Generate Code to compile. (cross your fingers)
 3. from the device tree, double-click on 'Device' and open the 'Communication Settings' tab.
 4. type in the ip address of the Raspberry Pi and hit enter. this will establish a connection to the gateway on the controller. (note that if you are having connectivity issues here you may have a different version of the runtime installed vs the gateway. you can check this by using the 'Update Raspberry Pi' and 'Update Edge Gateway' from the Tools menu)

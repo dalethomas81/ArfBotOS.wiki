@@ -1,6 +1,33 @@
 # Electrical Installation
 Electrical installation will depend on which robot you are using. I will include detailed instructions for the AR4 from [Annin Robotics](https://www.anninrobotics.com/) as it is the robot that was used to develop ArfBotOS. Refer to the AR4 integration documentation located [here](https://github.com/dalethomas81/ArfBotOS/blob/main/Robots/AR4/README.MD). As other robots are integrated with ArfBotOS, instructions will be added for them as well. Do you have a suggestion for the next robot?  
 
+## AR4 stepper drive DIP switches
+ArfBotOS uses the Annin Robotics **software 6.1+** microstep settings (double the original Mk2 values). That is 800 steps/rev on J1–J4 and J6, and 1600 on J5. The DIP switches and `PersistentVars.PulsesPerRevolution` must match; if they do not, joints move at the wrong speed and the position loop will fault.
+
+These are the DM332T / DM320T settings (current is unchanged from the Mk2 build):
+
+| Joint | Drive | Microsteps | SW1 | SW2 | SW3 | SW4 | SW5 | SW6 |
+| ----- | ----- | ---------- | --- | --- | --- | --- | --- | --- |
+| J1 | DM332T | 800 | OFF | ON | OFF | OFF | ON | ON |
+| J2 | DM332T | 800 | OFF | OFF | OFF | OFF | ON | ON |
+| J3 | DM332T | 800 | OFF | ON | OFF | OFF | ON | ON |
+| J4 | DM320T | 800 | ON | OFF | ON | OFF | ON | ON |
+| J5 | DM320T | 1600 | OFF | OFF | OFF | ON | OFF | ON |
+| J6 | DM320T | 800 | ON | ON | OFF | OFF | ON | ON |
+
+`PulsesPerRevolution` (effective motor steps per joint revolution) becomes:
+
+| Joint | PulsesPerRevolution |
+| ----- | ------------------- |
+| J1 | 32000 |
+| J2 | 40000 |
+| J3 | 40000 |
+| J4 | 53760 |
+| J5 | 15700 |
+| J6 | 16162.5 |
+
+Those values are derived in `Robots/AR4/Axis Calculations.xlsx`. Encoder scaling does not change. After flipping the DIPs, write the new pulse counts and re-tune the drives (see [Commissioning](Commissioning#tuning-the-drives)).
+
 ## EtherCAT
 To communicate with all devices (I/O and Robot) we are using EtherCAT communication. To facilitate this on the AR4, we are using the [EVB-LAN9252-SPI](https://www.microchip.com/en-us/development-tool/EVB-LAN9252-SPI) development board from Microchip. You can purchase this directly from Microchip for $79.00 USD.
 

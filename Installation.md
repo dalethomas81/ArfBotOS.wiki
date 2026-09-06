@@ -22,7 +22,7 @@ These are the DM332T / DM320T settings (current is unchanged from the Mk2 build)
 | J1 | 32000 |
 | J2 | 40000 |
 | J3 | 40000 |
-| J4 | 53760 |
+| J4 | 35840 |
 | J5 | 15700 |
 | J6 | 16162.5 |
 

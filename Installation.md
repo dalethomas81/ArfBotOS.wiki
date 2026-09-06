@@ -184,6 +184,8 @@ USB works without pairing. For Bluetooth, open:
 http://<pi-ip>:5000/bluetooth
 ```
 
+The same web app also hosts the robot animator at `http://<pi-ip>:5000/animator` (tab next to Vision / Bluetooth). Joints and tool poses are local sliders on that page; live axis values stay on the CODESYS WebVisu Animator.
+
 Put the DualSense in pairing mode (hold **Create + PS** until the light bar blinks), then **Scan** and **Pair device**. If the light goes solid and the pad sleeps, that is normal — press **PS** only to reconnect. Create + PS is only for pairing to a new host.  
 <img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/bluetooth-pairing.png" alt="menu" width="600"/>
 

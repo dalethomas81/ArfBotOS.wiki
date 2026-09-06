@@ -67,7 +67,7 @@ The results of the calibration are stored here `/var/opt/codesys/PlcLogic/Applic
 # Templates
 In order to use template matching, you will first need a template. You can manually place template files here `/var/opt/codesys/PlcLogic/Application/Vision/Templates` or you can create a template using the Template Utility of ArfBotOS. (note: the method to do this is highly experimental and unrefined).
 
-Navigate to this site in your browser to access the Template Utility: `http://arfbot.local:5000/vision`. Alternatively you can access the utility from the Vision HMI button. Saved templates are at `http://arfbot.local:5000/vision/files`. Bluetooth pairing for DualSense is on the same app at `http://arfbot.local:5000/bluetooth`. Both pages use the ArfBot Night theme.  
+Navigate to this site in your browser to access the Template Utility: `http://arfbot.local:5000/vision`. Alternatively you can access the utility from the Vision HMI button. Saved templates are at `http://arfbot.local:5000/vision/files`. Bluetooth pairing for DualSense is on the same app at `http://arfbot.local:5000/bluetooth`. The robot animator is at `http://arfbot.local:5000/animator`. All of those pages use the ArfBot Night theme.  
 
 The Template Utility allows you to capture an image and crop it to create the image to search. Then you can give the template a name and it will save locally (see the file path mentioned above).
 

@@ -144,14 +144,12 @@ The HMI uses a custom dark style (`ArfBot Night`). It is not bundled inside `Arf
 If the style is missing, the project still opens and the HMI still loads, but the editor falls back to the default Flat style and named colors (`Success`, `Danger`, `Accent`) will not resolve.
 
 ### HTML5 Control (Robot Animator)
-The Main HMI Process View uses a custom HTML5 control (`RobotAnimator`). Like the style, it is not bundled inside `ArfBot.project` — each development PC needs it installed in the Visualization Element Repository **before** you generate code. Without it, **Build → Generate Code** fails (typically `C0409` on a visualization `instvar_*`). Close any open CODESYS project first; the repository dialog is only available with no project open.
+The Main HMI Process View uses a custom HTML5 control (`RobotAnimator`). Like the style, it is not bundled inside `ArfBot.project` — each development PC needs it installed in the Visualization Element Repository **before** you generate code. Without it, **Build → Generate Code** fails.  
 
 1. from the Tools menu choose Visualization Element Repository.
 2. select the HTML5 Controls option.
 3. click Install and select `ArfBotOS/Codesys/Html5Controls/RobotAnimator/RobotAnimator.html5control.xml`.
 4. confirm `RobotAnimator` (company `ArfBotOS`) appears under Installed Elements and close the dialog.
-
-The project already has **Support client animations and overlay of native elements** enabled on Visualization Manager. HTML5 controls only render in **WebVisu** (browser), not in the CODESYS editor canvas.
 
 On the first download to the Pi, Messages → Visualization may warn that the element is unsigned. Click the `...` on that warning and **trust** the element, then download again. After that, `http://<pi>:8080/elementwrapper1.js` should load. Updating the control later is the same Install (overwrite) plus application download — you do not need to delete it from Main.
 
@@ -164,12 +162,11 @@ On the first download to the Pi, Messages → Visualization may warn that the el
 ### Update Raspberry Pi
 Once SSH is working and CODESYS is installed on Windows:
 
-1. open the CODESYS dev environment and from the Tools menu choose Update Raspberry Pi.
-2. from the Raspberry Pi panel enter the username and password of the user you created when you imaged the Raspberry Pi.
-3. enter the ip address of your Raspberry Pi.
-4. select Install to install the CODESYS runtime onto the Raspberry Pi.
-5. when prompted, choose **Raspberry Pi 64 SL** and click Close.
-6. when prompted to install the gateway click Yes.
+1. open the CODESYS dev environment and from the Tools menu choose Deploy Control SL.
+2. in the login panel enter the username and password of the user you created when you imaged the Raspberry Pi.
+3. enter the ip address of your Raspberry Pi and click on the Connect button.
+4. once connected, navigate to the Deployment tab, choose the Product and Version, and select Install to install the CODESYS runtime onto the Raspberry Pi.
+5. if prompted to install the gateway click Yes. otherwise, manually install the gateway using the same approach as the runtime.
 
 ## 3. Download the CODESYS application
 

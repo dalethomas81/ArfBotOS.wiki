@@ -1,7 +1,7 @@
 # Welcome to the ArfBotOS wiki!
-ArfBotOS is an operating system for a 6-axis robot and vision system running on CoDeSys, Arduino, and OpenCV. One of the main intentions of ArfBotOS is to give an example of how a typical industrial control system is programmed in IEC-61131 (structured text). This will give good experience to new Automation and Controls engineers. Please see the wiki [here](https://github.com/dalethomas81/ArfBotOS/wiki) for more.
+ArfBotOS is an operating system for a 6-axis robot and vision system running on CODESYS, Arduino, and OpenCV. One of the main intentions of ArfBotOS is to give an example of how a typical industrial control system is programmed in IEC-61131 (structured text). This will give good experience to new Automation and Controls engineers. Please see the wiki [here](https://github.com/dalethomas81/ArfBotOS/wiki) for more.
 
-ArfBotOS has a web-base HMI that is hosted via what is known in CoDeSys as a 'Visu'. From the **Main** HMI screen you can select a program to run and view its movement from the *Process Viewer* group box.  
+ArfBotOS has a web-base HMI that is hosted via what is known in CODESYS as a 'Visu'. From the **Main** HMI screen you can select a program to run and view its movement from the *Process Viewer* group box.  
 <img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/Vision-Pick-And-Place.png" alt="menu" width="600"/>  
 
 Here's a video showing ArfBotOS pick and place using OpenCV pattern matching:  
@@ -17,10 +17,10 @@ The architecture of the software implements the idea of *Processors* that handle
 <img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/Processor-Relationships.png" alt="menu" width="600"/>  
 
 From the **Main** HMI screen, you can view and control the *Orchestrator* and *Active Processor's* state machine.  
-<img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/hmi-main-packml.JPG" alt="menu" width="600"/>  
+<img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/hmi-main-packml.png" alt="menu" width="600"/>  
 
 From the **Jogging** HMI screen you can jog the robot in all coordinate systems using the HMI buttons or a Playstation Dualsense controller.  
-<img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/hmi-jog.JPG" alt="menu" width="600"/>  
+<img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/hmi-jog.png" alt="menu" width="600"/>  
 
 Here's a video showing the use of a PlayStation 5 controller to jog the robot:  
 [![Watch the video](http://img.youtube.com/vi/hERbT-GGmRI/0.jpg)](https://www.youtube.com/watch?v=hERbT-GGmRI)  

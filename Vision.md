@@ -48,7 +48,7 @@ Create a program that will calibrate the vision. Here the first step will move t
 <img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/vision-calibration-program.JPG" alt="menu" width="600"/>  
 
 Place a calibration checkerboard in the region of interest (this will be where you will use the vision system to search for parts) then run the program from the *Main* HMI. Once the program is finished and if the calibration was successful, you will will the results in the vision window with the mapping of the checkerboard overlayed the resulting image.  
-<img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/vision-calibration-result.JPG" alt="menu" width="600"/>  
+<img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/vision-calibration-result.png" alt="menu" width="600"/>  
 
 The origin and x/y directions are determined by the orientation of the checkerboard. This is very important to know when setting the offset for the part coordinate systems PC1 or PC2. For example, in this calibration the origin is at the top left of the image and the x+ direction traverses left to right across the top row of checkers. Additionally, the y+ direction traverses top to bottom across the left column of checkers. You will want to calibrate the part coordinated system such that this orientation matches.  
 <img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/vision-calibration-origin1.JPG" alt="menu" width="600"/>  
@@ -72,12 +72,12 @@ Navigate to this site in your browser to access the Template Utility: `http://ar
 The Template Utility allows you to capture an image and crop it to create the image to search. Then you can give the template a name and it will save locally (see the file path mentioned above).
 
 Once you have captured an image, you can left-click and drag to crop the image. Once you release the left-click, a new image will display in the bottom right. You can now name this image in the Template Name box at the bottom.  
-<img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/vision-template-utility.JPG" alt="menu" width="600"/>  
+<img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/vision-template-utility.png" alt="menu" width="600"/>  
 
 Note: the width and height of the captured image is important as this will also need to be the same size image you configure the Vision Processor to capture. This way, the dimensions of the template are proportional to the image you are searching in template matching.  
 
 Once you have saved the template, you can navigate to the Files using the link at the top of the page. This will show each template saved in the Template folder and allow you to view them by clicking on them or delete them.
-<img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/vision-template-file.JPG" alt="menu" width="600"/>  
+<img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/vision-template-file.png" alt="menu" width="600"/>  
 
 # Testing
 Now that the vision system is calibrated and a template has been created, a Locate program can be created using the Vision Processor command.  

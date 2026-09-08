@@ -86,7 +86,7 @@ Click on a program step in your test program and press the Vision button. This w
 <img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/vision-locate-test.JPG" alt="menu" width="600"/>  
 
 When ready to test, select the Program from the *Main* HMI screen and press *START*. Once the vision program is complete, the resulting image will be displayed in the lower-right corner.  
-<img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/vision-locate-test-result-image.JPG" alt="menu" width="600"/>  
+<img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/vision-locate-test-result-image.png" alt="menu" width="600"/>  
 
 The vision register will contain the results of the position of the part (x, y, angle of rotation, and scale). The I/O register will contain the number of parts found (this number can be used to know of a part was found and if a pick should take place). If multiple parts are found, the results will increment through the vision register with the next found object being stored in the next register.  
 <img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/vision-locate-test-result-register.JPG" alt="menu" width="600"/> 

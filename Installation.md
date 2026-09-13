@@ -33,9 +33,11 @@ To communicate with all devices (I/O and Robot) we are using EtherCAT communicat
 
 This board using SPI to communicate to the Teensy microcontroller. For this, we will need to use SPI pins `10, 11, 12, and 13` on the Teensy and move some of the stock AR4 wiring to other GPIO.   
 
+The **AR4 robot** and **EasyCAT IO** (`IoOption2`) are the same hardware: a Teensy 4.1 plus an EVB-LAN9252-SPI. They are **not** interchangeable until you flash them. Each Teensy gets a different Arduino sketch (`ArfBot.ino` vs `RemoteIO.ino`). Both EasyCAT boards get the same 32+32 EEPROM image; station aliases (`1010` vs `1030`) are what tell them apart on the bus. Flash procedure: [Firmware Installation](https://github.com/dalethomas81/ArfBotOS/blob/main/Robots/AR4/Setup/Programming.md).
+
 For digital input and output, there are two options. The first option (`IoOption1`) is industrial IO from Beckhoff: an EK1100 EtherCAT Coupler, an EL1809 16 Channel 24v Input, and an EL2809 16 Channel 24v Output.  
 
-The second option (`IoOption2`) is a Teensy controller and EVB-LAN9252-SPI EtherCAT Slave (EasyCAT). For this option, flash the Teensy firmware and write the EasyCAT EEPROM as described in [Firmware Installation](https://github.com/dalethomas81/ArfBotOS/blob/main/Robots/AR4/Setup/Programming.md).  
+The second option (`IoOption2`) is another Teensy + EVB-LAN9252-SPI running the Remote IO firmware.  
 
 Both options stay in the device tree and are marked **Optional**. The AR4 EasyCAT is required. You do **not** right-click Disable unused IO or recompile to pick an option. Assign unique station aliases once; the PLC maps `CmdIO` from whichever option is present.
 
@@ -269,8 +271,10 @@ https://us.store.codesys.com/codesys-control-standard-l-bundle.html?options=2305
 ## Installing Arduino
 The pulsing of the stepper drives and the reading of the encoders is all handled with the Teensy board running Arduino compiled C++ code. This information is passed to and from the Raspberry Pi via EtherCAT where the information is processed in the the CODESYS motion control libraries.  
 
-To compile and upload the Arduino code to the Teensy board, you will need to install 2 pieces of software on your development PC. The Arduino IDE found [here](https://www.arduino.cc/en/software) and the Teensyduino add-on using the instructions found [here](https://www.pjrc.com/teensy/td_download.html).  
+AR4 and EasyCAT IO use the same Teensy 4.1 + EVB-LAN9252-SPI hardware, but **different firmware**. Do not upload `ArfBot.ino` to the IO Teensy, or `RemoteIO.ino` to the robot Teensy.
+
+To compile and upload the Arduino code, you will need to install 2 pieces of software on your development PC. The Arduino IDE found [here](https://www.arduino.cc/en/software) and the Teensyduino add-on using the instructions found [here](https://www.pjrc.com/teensy/td_download.html).  
 
 You will also need to install the [digitalWriteFast](https://www.arduino.cc/reference/en/libraries/digitalwritefast/) library using the library manager of Arduino.
 
-After the IDE is installed, upload `ArfBot.ino` and program the EasyCAT EEPROM using the steps in [Firmware Installation](https://github.com/dalethomas81/ArfBotOS/blob/main/Robots/AR4/Setup/Programming.md). Then assign EtherCAT station aliases as described in [Station aliases](#station-aliases).
+After the IDE is installed, flash each Teensy and program each EasyCAT EEPROM using [Firmware Installation](https://github.com/dalethomas81/ArfBotOS/blob/main/Robots/AR4/Setup/Programming.md). Then assign EtherCAT station aliases as described in [Station aliases](#station-aliases).

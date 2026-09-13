@@ -1,18 +1,28 @@
 # Development Workflow
 
-This page covers how to set up your development machine for contributing to ArfBotOS, specifically the git workflow for tracking CODESYS project changes in a readable way.
+This page covers how to set up your development machine for contributing to ArfBotOS, the git workflow for tracking CODESYS project changes, and how to stamp the PLC version the HMI displays.
 
 ## Overview
+
+Work happens on **`dev`** (or a branch off `dev`). Release tags live on **`main`**. Open a pull request into `main` when the change is ready.
 
 The CODESYS project is stored as `Codesys/ArfBot.project`. This file is a binary-like format that git cannot meaningfully diff. To solve this, the repository maintains a companion file `Codesys/ArfBot.xml` — a PLCopen XML export of the same project — which git *can* diff cleanly. A normalizer script strips volatile metadata (timestamps, internal checksums, GUIDs) so that only real code changes appear in the diff.
 
 A pre-commit hook enforces that both files are always committed together, so the XML always reflects the state of the project.
 
+PRs into `main` also run a GitHub Actions gate (`plc-gate.yml`). It fails unless:
+
+- `Codesys/ArfBot.xml` differs from `main`
+- a change to `ArfBot.project` is paired with an XML export
+- `GVL_Version.sPlcVersion` is set and is **not** equal to the stamp on `main`
+
+The HMI version line is `Installer <tag>` (from `Application/RELEASE` on the Pi) plus `PLC <sPlcVersion>`.
+
 ## Prerequisites
 
 - **Git for Windows** — [git-scm.com/download/win](https://git-scm.com/download/win)
 - **Python 3.7+** — [python.org/downloads](https://www.python.org/downloads/) (add to PATH during install)
-- **CODESYS V3.5 SP20 Patch 3** — see [Installation](Installation) for setup instructions
+- **CODESYS V3.5 SP22** — see [Installation](Installation) for setup instructions (import `Codesys/ArfBot.installation-config`)
 
 ## One-Time Machine Setup
 
@@ -39,29 +49,44 @@ This will:
 
 ### Making changes
 
-1. Open `Codesys/ArfBot.project` in CODESYS and make your changes.
-2. Build the project to verify there are no errors (**Build → Generate Code**).
+1. Check out `dev` (or a branch from `dev`).
+2. Open `Codesys/ArfBot.project` in CODESYS and make your changes.
+3. Build the project to verify there are no errors (**Build → Generate Code**).
+
+### Stamping the PLC version
+
+`GVL_Version.sPlcVersion` is what the HMI shows as the PLC build. You cannot put **this** commit’s hash into a file that is part of **this** commit, so the stamp is: latest **tag on `main`**, plus how far **this branch’s `HEAD`** is past that tag, plus `-dirty` if tracked files already differ from `HEAD`.
+
+Example: `v2.2026.37.1-AlarmHistory-17-g58547ab-dirty`
+
+1. Save the project in CODESYS.
+2. **Tools → Scripting → Execute Script File…**
+3. Run `Codesys/Scripts/StampPlcVersion.py`
+
+The script writes `sPlcVersion`, saves `ArfBot.project`, and prints the value in the Messages window. The `-dirty` flag is computed **before** the GVL write, so it reflects your other uncommitted work.
+
+Then download the application if you want the running robot/HMI to show the new string.
 
 ### Exporting the XML
 
-Before committing, export the PLCopen XML using the built-in CODESYS menu:
+Export **after** stamping so `ArfBot.xml` contains the new `sPlcVersion`.
 
-1. From the menu bar, click **Project → Export PLCopenXML...**
-2. In the export dialog, click **Select >** to select all objects, then click **OK**
-3. In the file save dialog, navigate to the `Codesys/` folder, confirm the filename is `ArfBot.xml`, and click **Save** (overwriting the existing file)
+**Project → Export PLCopenXML...** → **Select >** (all objects) → **OK** → save as `Codesys/ArfBot.xml` (overwrite).
+
+Alternatively, **Tools → Scripting → Execute Script File…** → `Codesys/Scripts/PLCOpenExport.py` (writes `ArfBot.xml` next to the open project).
 
 > **Note:** The XML is for readable diffs only — it is not a full backup. Always use the `.project` file for reverting changes (see [Reverting Changes](#reverting-changes) below).
 
 ### Committing
 
-Stage and commit both files together:
+Stage and commit both files together (plus any other changed files):
 
 ```bat
 git add Codesys/ArfBot.project Codesys/ArfBot.xml
 git commit -m "your message here"
 ```
 
-If you try to commit `ArfBot.project` without `ArfBot.xml`, the pre-commit hook will block the commit and remind you to run the export script first:
+If you try to commit `ArfBot.project` without `ArfBot.xml`, the pre-commit hook will block the commit and remind you to run the export first:
 
 ```
 ✗ Commit blocked: Codesys/ArfBot.project is staged but Codesys/ArfBot.xml is not.
@@ -72,6 +97,8 @@ If you try to commit `ArfBot.project` without `ArfBot.xml`, the pre-commit hook 
     2. git add Codesys/ArfBot.xml
     3. git commit
 ```
+
+Push `dev` (or your branch) and open a pull request into `main`. If the gate complains that `sPlcVersion` still matches `main`, you skipped the stamp or exported XML before running the script.
 
 ### Viewing diffs
 
@@ -107,7 +134,10 @@ git update-ref -d refs/notes/textconv/codesys-xml
 |------|---------|
 | `Codesys/ArfBot.project` | CODESYS project — source of truth, use for reverting |
 | `Codesys/ArfBot.xml` | PLCopen XML export — use for readable git diffs |
+| `Codesys/Scripts/StampPlcVersion.py` | Stamps `GVL_Version.sPlcVersion` from git (tag on `main`, commit on current branch) |
+| `Codesys/Scripts/PLCOpenExport.py` | Optional scripted PLCopen XML export |
 | `codesys-git-diff/codesys_xml_normalize.py` | Normalizer run by git before diffing |
 | `codesys-git-diff/setup_codesys_git_diff.bat` | One-time machine setup script |
 | `.githooks/pre-commit` | Enforces `.project` and `.xml` are committed together |
 | `.gitattributes` | Tells git to use the normalizer for `.xml` files |
+| `.github/workflows/plc-gate.yml` | PR check: XML changed, paired with `.project`, `sPlcVersion` bumped |

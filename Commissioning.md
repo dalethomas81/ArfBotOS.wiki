@@ -26,6 +26,8 @@ Hint: The offsets are stored in register #44 of the stored positions and can be 
 ### Tuning The Drives
 This needs to be done or the actual vs set positions will drift.
 
+The HMI overview is below. For DeadTime units, cycle time, and the START TUNE procedure, see [Drive Tuning](https://github.com/dalethomas81/ArfBotOS/blob/main/Robots/AR4/Setup/DriveTuning.md).
+
 1. To tune the drives, you can use the traces on the *Tuning* HMI screen to see the set position vs the actual position of each axis. The semi-auto tuning feature of the software will bump the axes in alternating directions after which a recording of the values is displayed on the trace.
 2. Refer to the referenced web page below on what the different parameters of the position control loop represent.
 3. Kp, dead time, partial velocity/pilot control, max position difference/velocity/acceleration/jerk can all be set and applied to the controller from the screen.
@@ -33,4 +35,5 @@ This needs to be done or the actual vs set positions will drift.
 <img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/tuning-trace.JPG" alt="menu" width="600"/>
 
 ##### references:
+- [Drive Tuning](https://github.com/dalethomas81/ArfBotOS/blob/main/Robots/AR4/Setup/DriveTuning.md) in the AR4 Setup docs
 - https://content.helpme-codesys.com/en/CODESYS%20SoftMotion/_sm_example_poscontrol.html

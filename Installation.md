@@ -35,11 +35,11 @@ This board using SPI to communicate to the Teensy microcontroller. For this, we 
 
 For digital input and output, there are two options. The first option is using industrial IO cards from Beckhoff. A EK1100 EtherCAT Coupler, a EL1809 16 Channel 24v Input, and a EL2809 16 Channel 24v Output.  
 
-The second option is using a Teensy controller and EVB-LAN9252-SPI EtherCAT Slave. For this option, you will need to flash firmware on both the Teensy and the EVB-LAN9252-SPI.  
+The second option is using a Teensy controller and EVB-LAN9252-SPI EtherCAT Slave (EasyCAT). For this option, flash the Teensy firmware and write the EasyCAT EEPROM as described in [Firmware Installation](https://github.com/dalethomas81/ArfBotOS/blob/main/Robots/AR4/Setup/Programming.md).  
 
 The PLC is programmed to recognize which IO is enabled in the device tree and automatically map that according to the table below.  
 
-Before downloading the code to the PLC, Right-click on the IO and enable the one which you wish to use and disable the other one. _TODO: this will be automated in the future using Python_.  
+Before downloading the code to the PLC, right-click the IO in the device tree and enable the option you are using, then disable the other. That procedure is also in [Firmware Installation](https://github.com/dalethomas81/ArfBotOS/blob/main/Robots/AR4/Setup/Programming.md#disable-unused-io). _TODO: this will be automated in the future using Python_.  
 <img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/IoOption.png" alt="menu" width="600"/>
 
 ## I/O Mapping
@@ -241,3 +241,5 @@ The pulsing of the stepper drives and the reading of the encoders is all handled
 To compile and upload the Arduino code to the Teensy board, you will need to install 2 pieces of software on your development PC. The Arduino IDE found [here](https://www.arduino.cc/en/software) and the Teensyduino add-on using the instructions found [here](https://www.pjrc.com/teensy/td_download.html).  
 
 You will also need to install the [digitalWriteFast](https://www.arduino.cc/reference/en/libraries/digitalwritefast/) library using the library manager of Arduino.
+
+After the IDE is installed, upload `ArfBot.ino` and program the EasyCAT EEPROM using the steps in [Firmware Installation](https://github.com/dalethomas81/ArfBotOS/blob/main/Robots/AR4/Setup/Programming.md).

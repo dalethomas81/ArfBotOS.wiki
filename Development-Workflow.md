@@ -61,7 +61,8 @@ Example: `v2.2026.37.1-AlarmHistory-17-g58547ab-dirty`
 
 1. Save the project in CODESYS.
 2. **Tools → Scripting → Execute Script File…**
-3. Run `Codesys/Scripts/StampPlcVersion.py`
+3. Run `Codesys/Scripts/StampPlcVersion.py`  
+<img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/development-workflow-execute-script.png" alt="Execute Script File" width="600"/>
 
 The script writes `sPlcVersion`, saves `ArfBot.project`, and prints the value in the Messages window. The `-dirty` flag is computed **before** the GVL write, so it reflects your other uncommitted work.
 

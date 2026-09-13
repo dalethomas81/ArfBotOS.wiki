@@ -33,14 +33,45 @@ To communicate with all devices (I/O and Robot) we are using EtherCAT communicat
 
 This board using SPI to communicate to the Teensy microcontroller. For this, we will need to use SPI pins `10, 11, 12, and 13` on the Teensy and move some of the stock AR4 wiring to other GPIO.   
 
-For digital input and output, there are two options. The first option is using industrial IO cards from Beckhoff. A EK1100 EtherCAT Coupler, a EL1809 16 Channel 24v Input, and a EL2809 16 Channel 24v Output.  
+For digital input and output, there are two options. The first option (`IoOption1`) is industrial IO from Beckhoff: an EK1100 EtherCAT Coupler, an EL1809 16 Channel 24v Input, and an EL2809 16 Channel 24v Output.  
 
-The second option is using a Teensy controller and EVB-LAN9252-SPI EtherCAT Slave (EasyCAT). For this option, flash the Teensy firmware and write the EasyCAT EEPROM as described in [Firmware Installation](https://github.com/dalethomas81/ArfBotOS/blob/main/Robots/AR4/Setup/Programming.md).  
+The second option (`IoOption2`) is a Teensy controller and EVB-LAN9252-SPI EtherCAT Slave (EasyCAT). For this option, flash the Teensy firmware and write the EasyCAT EEPROM as described in [Firmware Installation](https://github.com/dalethomas81/ArfBotOS/blob/main/Robots/AR4/Setup/Programming.md).  
 
-The PLC is programmed to recognize which IO is enabled in the device tree and automatically map that according to the table below.  
+Both options stay in the device tree and are marked **Optional**. The AR4 EasyCAT is required. You do **not** right-click Disable unused IO or recompile to pick an option. Assign unique station aliases once; the PLC maps `CmdIO` from whichever option is present.
 
-Before downloading the code to the PLC, right-click the IO in the device tree and enable the option you are using, then disable the other. That procedure is also in [Firmware Installation](https://github.com/dalethomas81/ArfBotOS/blob/main/Robots/AR4/Setup/Programming.md#disable-unused-io). _TODO: this will be automated in the future using Python_.  
-<img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/IoOption.png" alt="menu" width="600"/>
+### Station aliases
+
+Do this once per robot, with CODESYS logged in and the application running. Connect AR4 plus the IO you are programming. You can program aliases in batches (for example AR4 + Beckhoff, then AR4 + EasyCAT IO).
+
+1. Right-click **EtherCAT_Master_SoftMotion** and select **Scan for Devices...**.  
+<img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/ethercat-scan-for-devices.png" alt="Scan for Devices" width="600"/>
+
+2. In the Scan Devices dialog, highlight **one device at a time**, click **Assign Address**, and set the station alias from the table below. Do not assign several rows at once. After each write, CODESYS asks you to power-cycle that slave.  
+<img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/ethercat-assign-addresses.png" alt="Assign station aliases" width="600"/>
+
+| Device | Station alias |
+| ----- | ------------- |
+| AR4 | 1010 |
+| EK1100 (`IoOption1`) | 1020 |
+| EL1809 | 1021 |
+| EL2809 | 1022 |
+| EasyCAT IO (`IoOption2`) | 1030 |
+
+3. When every alias is written, power-cycle **all EtherCAT slaves and the Raspberry Pi**. Aliases are read from EEPROM at boot.
+
+4. Scan again and confirm each **Alias Address** matches the table. Close the scan when you are done — do **not** use **Copy to project** or **Copy All Devices to Project**.
+
+### Using optional IO
+
+You can hot-swap between `IoOption1` and `IoOption2`. Unplug one option, plug in the other, and power-cycle the IO (and the Pi if the bus does not recover). AR4 stays connected.
+
+`IoOption1` present (Beckhoff remote IO):  
+<img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/ethercat-iooption1-working.png" alt="IoOption1 working" width="600"/>
+
+`IoOption2` present (EasyCAT IO):  
+<img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/ethercat-iooption2-working.png" alt="IoOption2 working" width="600"/>
+
+If both IO options are connected at the same time, they receive the **same** `CmdIO` mapping (duplicated). Independent use of both at once is not supported yet. If you need that, or more IO devices, you can extend `_20_Io` in the PLC project.
 
 ## I/O Mapping
 There are 16 total digital inputs and 16 total digital outputs. These are mapped to the I/O devices according to which option is chosen (IoOption1 or IoOption2) as follows:  
@@ -242,4 +273,4 @@ To compile and upload the Arduino code to the Teensy board, you will need to ins
 
 You will also need to install the [digitalWriteFast](https://www.arduino.cc/reference/en/libraries/digitalwritefast/) library using the library manager of Arduino.
 
-After the IDE is installed, upload `ArfBot.ino` and program the EasyCAT EEPROM using the steps in [Firmware Installation](https://github.com/dalethomas81/ArfBotOS/blob/main/Robots/AR4/Setup/Programming.md).
+After the IDE is installed, upload `ArfBot.ino` and program the EasyCAT EEPROM using the steps in [Firmware Installation](https://github.com/dalethomas81/ArfBotOS/blob/main/Robots/AR4/Setup/Programming.md). Then assign EtherCAT station aliases as described in [Station aliases](#station-aliases).

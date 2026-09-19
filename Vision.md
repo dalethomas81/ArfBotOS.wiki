@@ -61,7 +61,7 @@ In this example, the checkboard is oriented much differently. As such, the origi
 - https://docs.opencv.org/4.x/dc/dbb/tutorial_py_calibration.html  
 
 ## Calibration Files
-The results of the calibration are stored here `/var/opt/codesys/PlcLogic/Application/Vision/cal.yaml`. Additionally, there is a file in this location called `roi.yaml`. This file is used to narrow down the region of interest for the vision program to search (this helps speed up the pattern matching algorithm). As of now, this file is static but being able to set this is on the roadmap. For now, the default ROI is set for a 640 x 400 image (you will need to manually change this if you are wanting to capture images of a different size).  
+The results of the calibration are stored here `/var/opt/codesys/PlcLogic/Application/Vision/cal.yaml`. Locate search uses `roi.yaml` in the same folder. The default is the full 640 x 400 capture (`top_left` 0,0 to `bot_right` 640,400). Set it from the Vision web utility (`http://arfbot.local:5000/vision`, ROI tab): capture an image, drag the search window, and save. The overlay shows the current ROI with the rest of the frame dimmed. Coordinates are in capture pixels, not millimetres; they must match the width/height used by the Locate command.  
 <img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/vision-calibration-roi.JPG" alt="menu" width="600"/> 
 
 # Templates
@@ -74,7 +74,9 @@ The Template Utility allows you to capture an image and crop it to create the im
 Once you have captured an image, you can left-click and drag to crop the image. Once you release the left-click, a new image will display in the bottom right. You can now name this image in the Template Name box at the bottom.  
 <img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/vision-template-utility.png" alt="menu" width="600"/>  
 
-Note: the width and height of the captured image is important as this will also need to be the same size image you configure the Vision Processor to capture. This way, the dimensions of the template are proportional to the image you are searching in template matching.  
+Note: the width and height of the captured image is important as this will also need to be the same size image you configure the Vision Processor to capture. This way, the dimensions of the template are proportional to the image you are searching in template matching.
+
+The HQ camera (IMX477) also **changes field of view with size**. libcamera picks a sensor mode, then crops to the requested aspect. **640×400** uses the wide 2028×1080 mode (full sensor width). **640×640** uses the 1332×990 center-crop mode, so the scene looks zoomed in and the sides disappear. **2000×2000** uses 4056×2160 (16:9) then a square crop. Keep cal, ROI, templates, and Locate on the same width×height. The Vision page has this table under the capture controls.  
 
 Once you have saved the template, you can navigate to the Files using the link at the top of the page. This will show each template saved in the Template folder and allow you to view them by clicking on them or delete them.
 <img src="https://github.com/dalethomas81/ArfBotOS/blob/main/Resources/images/readme/vision-template-file.png" alt="menu" width="600"/>  

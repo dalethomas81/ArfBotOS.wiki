@@ -126,11 +126,11 @@ The interpolator acknowledges each M-code before the path continues. `M0` is int
 | `M200`–`M215` | Wait until digital **input** 0–15 is TRUE | input = M − 200 |
 | `M300`–`M315` | **Set** digital output 0–15 TRUE | output = M − 300 |
 | `M400`–`M415` | **Clear** digital output 0–15 FALSE | output = M − 400 |
-| `M500`–`M515` | Wait until **flag** 0–15 is TRUE | flag = M − 500 |
+| `M500`–`M549` | Wait until **flag** 0–49 is TRUE | flag = M − 500 |
 
-Wait codes (`M200`–`M215`, `M500`–`M515`) hold the interpolator until that bit is TRUE. Set/clear output codes write the bit and continue immediately.
+Wait codes (`M200`–`M215`, `M500`–`M549`) hold the interpolator until that bit is TRUE. Set/clear output codes write the bit and continue immediately.
 
-*Note: factory pick-and-place uses digital output 0 as the gripper (`DIG 0 1.0` open, `DIG 0 0.0` close), so `M300` is the CNC equivalent of open and `M400` of close. Flags 0–49 are on the PROGRAMS screen; CNC wait only covers flags 0–15.*
+*Note: factory pick-and-place uses digital output 0 as the gripper (`DIG 0 1.0` open, `DIG 0 0.0` close), so `M300` is the CNC equivalent of open and `M400` of close. Flags 0–49 are on the PROGRAMS screen;*
 
 #### Example CNC
 This is the same pattern as the Fusion Hello World setup: set output 0, wait for input 0, treat the current TCP as the origin, feed a short line, then clear output 0. Copy it to `_cnc/ExampleMCodes.cnc` and use `ExampleMCodes.cnc` as the CNC command string.

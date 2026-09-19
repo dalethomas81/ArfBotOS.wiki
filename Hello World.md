@@ -126,11 +126,11 @@ The interpolator acknowledges each M-code before the path continues. `M0` is int
 | `M200`–`M215` | Wait until digital **input** 0–15 is TRUE | input = M − 200 |
 | `M300`–`M315` | **Set** digital output 0–15 TRUE | output = M − 300 |
 | `M400`–`M415` | **Clear** digital output 0–15 FALSE | output = M − 400 |
-| `M500`–`M549` | Wait until **flag** 0–49 is TRUE | flag = M − 500 |
+| `M500`–`M549` | Wait until **flag** 0–49 is TRUE, then set that flag FALSE | flag = M − 500 |
 
-Wait codes (`M200`–`M215`, `M500`–`M549`) hold the interpolator until that bit is TRUE. Set/clear output codes write the bit and continue immediately.
+Wait codes hold the interpolator until the bit is TRUE. Input wait (`M200`–`M215`) leaves the input alone. Flag wait (`M500`–`M549`) **clears the flag** when it continues, so the next wait on the same flag blocks again until something sets it TRUE. Set/clear output codes write the bit and continue immediately.
 
-*Note: factory pick-and-place uses digital output 0 as the gripper (`DIG 0 1.0` open, `DIG 0 0.0` close), so `M300` is the CNC equivalent of open and `M400` of close. Flags 0–49 are on the PROGRAMS screen;*
+*Note: factory pick-and-place uses digital output 0 as the gripper (`DIG 0 1.0` open, `DIG 0 0.0` close), so `M300` is the CNC equivalent of open and `M400` of close. Raise a flag from the PROGRAMS screen, a VarSet `FLG n 1`, or a Logic `FLAG n 1` to release an `M5xx` wait — CNC consumes it.*
 
 #### Example CNC
 This is the same pattern as the Fusion Hello World setup: set output 0, wait for input 0, treat the current TCP as the origin, feed a short line, then clear output 0. Copy it to `_cnc/ExampleMCodes.cnc` and use `ExampleMCodes.cnc` as the CNC command string.
@@ -142,7 +142,7 @@ N010 M200                     ( wait until input 0 is TRUE )
 N020 G56 X0 Y0 Z0 A0 B0 C0    ( current TCP = decoder origin )
 N030 G01 X50 Y0 Z0 F30        ( feed 50 mm in X )
 N040 M400                     ( clear output 0 )
-N050 M500                     ( wait until flag 0 is TRUE )
+N050 M500                     ( wait until flag 0 is TRUE, then clear it )
 N060 G53                      ( reset decoder coordinate system )
 ```
 

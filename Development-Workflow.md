@@ -4,7 +4,7 @@ This page covers how to set up your development machine for contributing to ArfB
 
 ## Overview
 
-Work happens on **`dev`** (or a branch off `dev`). Release tags live on **`main`**. Open a pull request into `main` when the change is ready.
+Work happens on **`dev`** (or a branch off `dev`). Open a pull request into `main` when the change is ready. Daily PLC stamps use the latest tag on `main` plus this branch's SHA. When the current `dev` commit **is** the release, stamp a **new** CalVer tag into the PLC first, commit, then tag **that** commit. Create the GitHub Release from that existing tag after the PR merges — do not retag the merge commit.
 
 The CODESYS project is stored as `Codesys/ArfBot.project`. This file is a binary-like format that git cannot meaningfully diff. To solve this, the repository maintains a companion file `Codesys/ArfBot.xml` — a PLCopen XML export of the same project — which git *can* diff cleanly. A normalizer script strips volatile metadata (timestamps, internal checksums, GUIDs) so that only real code changes appear in the diff.
 
@@ -70,7 +70,7 @@ That writes `sPlcVersion`, saves `ArfBot.project`, and overwrites `Codesys/ArfBo
 
 Download the application if you want the running robot/HMI to show the new version.
 
-Stamp-only or export-only: `StampPlcVersion.py` and `PLCOpenExport.py`. Manual export is still **Project → Export PLCopenXML...** if you need it.
+Stamp-only: `StampPlcVersion.py`. Manual export is still **Project → Export PLCopenXML...** if you need it.
 
 > **Note:** The XML is for readable diffs only — it is not a full backup. Always use the `.project` file for reverting changes (see [Reverting Changes](#reverting-changes) below).
 
@@ -97,6 +97,36 @@ If you try to commit `ArfBot.project` without `ArfBot.xml`, the pre-commit hook 
 
 Push `dev` (or your branch) and open a pull request into `main`. If the gate complains that `sPlcVersion` still matches `main`, run `PreparePlcCommit.py` before committing.
 
+### Cut a release
+
+`PreparePlcCommit.py` is for WIP: the HMI shows `v2.2026.37.1-AlarmHistory-31-g4453d85-dirty`. A shipped GitHub Release should have `sPlcVersion` equal to the new tag, with no `-N-gSHA`. You cannot put **this** commit's hash into a file that is part of **this** commit, so the release stamp is the **tag name only**, then you tag that commit.
+
+1. Finish the work on `dev`. Save the project in CODESYS.
+2. **Tools → Scripting → Execute Script File…** → `Codesys/Scripts/CutPlcRelease.py`
+3. The popup is prefilled with the next prefix: `v{major}.{year}.{iso-week}.{n}-` (today's ISO week, next unused `n` for that week). Type a slug (`RoiEditor`) or edit the full tag. Confirm.
+4. That writes `sPlcVersion`, saves `ArfBot.project`, and exports `Codesys/ArfBot.xml`. It does **not** run `git tag`.
+5. Commit, then tag **that** commit from the XML stamp:
+
+```bat
+git add Codesys/ArfBot.project Codesys/ArfBot.xml
+git commit -m "Stamp PLC version v2.2026.38.0-RoiEditor"
+python Codesys\Scripts\TagPlcRelease.py
+```
+
+`TagPlcRelease.py` reads `sPlcVersion` from the **committed** `Codesys/ArfBot.xml`. It refuses if the XML or `.project` is still dirty, if the stamp is a WIP `oldtag-N-gSHA[-dirty]` string, or if that git tag already exists on another commit.
+
+6. Open the PR into `main`. After it merges, create the GitHub Release from the tag that already exists. Do not create a new tag on the merge commit — that tag is often not an ancestor of `dev`, which is why `git describe` on `dev` misses the latest release.
+
+Headless (no popup):
+
+```powershell
+python Codesys\Scripts\RunCodesysScript.py --script Codesys\Scripts\CutPlcRelease.py --project Codesys\ArfBot.project --output Codesys\Scripts\CutPlcRelease.out.txt --no-ui --text-prompts -- RoiEditor
+```
+
+Preview the next prefix without CODESYS: `python Codesys\Scripts\PlcReleaseTag.py RoiEditor`
+
+The HMI line on a real release then matches: `Installer v2.2026.38.0-RoiEditor  PLC v2.2026.38.0-RoiEditor`.
+
 ### Viewing diffs
 
 Once set up, `git diff` automatically shows clean, human-readable diffs of the PLC code:
@@ -105,7 +135,7 @@ Once set up, `git diff` automatically shows clean, human-readable diffs of the P
 git diff HEAD~1 HEAD -- Codesys/ArfBot.xml
 ```
 
-Changes to variable declarations, ST code, task configuration, and data types all show as clear line-by-line diffs. Internal CODESYS metadata that changes on every save is automatically stripped.
+Changes to variable declarations, ST code, task configuration, and data types all show as clear line-by-line diffs. Internal CODESYS metadata that changes on every save is automatically stripped. When a declaration has `InterfaceAsPlainText`, the structured XML copy is omitted from the diff so GitHub Desktop does not show the same `sPlcVersion` (or other) edit twice.
 
 ## Reverting Changes
 
@@ -132,8 +162,11 @@ git update-ref -d refs/notes/textconv/codesys-xml
 | `Codesys/ArfBot.project` | CODESYS project — source of truth, use for reverting |
 | `Codesys/ArfBot.xml` | PLCopen XML export — use for readable git diffs |
 | `Codesys/Scripts/PreparePlcCommit.py` | Daily helper: stamp `sPlcVersion` then export `ArfBot.xml` |
+| `Codesys/Scripts/CutPlcRelease.py` | Release helper: popup/argv slug, stamp a clean CalVer tag, export XML |
+| `Codesys/Scripts/TagPlcRelease.py` | After the stamp commit: annotated git tag from `sPlcVersion` in `ArfBot.xml` |
+| `Codesys/Scripts/PlcReleaseTag.py` | CalVer tag helpers; CPython preview of the next tag |
 | `Codesys/Scripts/StampPlcVersion.py` | Stamp-only (`GVL_Version.sPlcVersion` from git) |
-| `Codesys/Scripts/PLCOpenExport.py` | Export-only PLCopen XML |
+| `Codesys/Scripts/archive/PLCOpenExport.py` | Archived: export-only PLCopen XML |
 | `codesys-git-diff/codesys_xml_normalize.py` | Normalizer run by git before diffing |
 | `codesys-git-diff/setup_codesys_git_diff.bat` | One-time machine setup script |
 | `.githooks/pre-commit` | Enforces `.project` and `.xml` are committed together |
